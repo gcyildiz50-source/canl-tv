@@ -6,17 +6,50 @@ const SITE = process.env.SITE_URL || `http://localhost:${PORT}`;
 const ADMIN_PASS = process.env.ADMIN_PASS || '123456';
 const DB_FILE = path.join(__dirname, 'data.json');
 
+// Paylaştığın M3U listesi ve YouTube yayınları (Logolu & Proxy Destekli)
 const DEFAULT_CHANNELS = [
-  { id: "trthaber", n: "TRT Haber", c: "haber", y: "wQyRme4Sans", t: "19:00" },
-  { id: "cnnturk", n: "CNN Türk", c: "haber", y: "6N8_r2uwLEc", t: "20:00" },
-  { id: "ntv", n: "NTV Canlı", c: "haber", y: "pqq5c6k70kk", t: "20:00" },
-  { id: "szctv", n: "Sözcü TV", c: "haber", y: "ztmY_cCtUl0", t: "20:00" },
-  { id: "haberglobal", n: "Haber Global", c: "haber", y: "6BX-NUzBSp8", t: "20:30" },
-  { id: "halktv", n: "Halk TV", c: "haber", y: "ZSWPj9szTf8", t: "21:00" },
-  { id: "tv100", n: "TV100", c: "haber", y: "6g_DvD8e2T0", t: "21:00" },
-  { id: "aspor", n: "A Spor", c: "spor", y: "ysh-bPiD3Oo", t: "22:00" },
-  { id: "trtspor", n: "TRT Spor", c: "spor", y: "3X2_321_0wJ", t: "20:00" },
-  { id: "trtcocuk", n: "TRT Çocuk", c: "cocuk", y: "p7_823_910A", t: "18:00" },
+  // Ulusal & Genel Kanallar
+  { id: "trt1", n: "TRT 1", c: "ulusal", m3u8: "https://tv-trt1.medya.trt.com.tr/master.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/500px-TRT_1_logo_%282021-%29.svg.png", t: "20:00" },
+  { id: "atv", n: "ATV", c: "ulusal", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8", logo: "https://i.imgur.com/HyVUwFC.png", t: "20:00" },
+  { id: "kanald", n: "Kanal D", c: "ulusal", m3u8: "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3", logo: "https://i.imgur.com/9o1atM6.png", t: "20:00" },
+  { id: "startv", n: "Star TV", c: "ulusal", m3u8: "https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=8l4w3lst4co5&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3", logo: "https://i.imgur.com/9O3DHRB.png", t: "20:00" },
+  { id: "nowtv", n: "NOW TV", c: "ulusal", m3u8: "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8", logo: "https://i.imgur.com/5EYjWK7.png", t: "20:00" },
+  { id: "kanal7", n: "Kanal 7", c: "ulusal", m3u8: "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8", logo: "https://i.imgur.com/0gq9xOm.png", t: "19:00" },
+  { id: "beyaztv", n: "Beyaz TV", c: "ulusal", m3u8: "https://beyaztv.daioncdn.net/beyaztv/beyaztv.m3u8?app=fcd5c66b-da9d-44ba-a410-4f34805c397d&ce=3", logo: "https://i.imgur.com/uykIdML.png", t: "21:00" },
+  { id: "a2tv", n: "A2 TV", c: "ulusal", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", logo: "https://iatv.tmgrup.com.tr/site/v2/a2tv/i/a2tv-logo.png", t: "20:00" },
+  { id: "teve2", n: "Teve2", c: "ulusal", m3u8: "https://demiroren-live.daioncdn.net/teve2/teve2.m3u8", logo: "https://i.imgur.com/rsoSLih.png", t: "20:00" },
+  { id: "360tv", n: "360 TV", c: "ulusal", m3u8: "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8", logo: "https://i.imgur.com/agn47sQ.png", t: "20:00" },
+  { id: "cnbce", n: "CNBC-e", c: "ulusal", m3u8: "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8", logo: "https://s.cnbce.com/dist/images/logo-nav.png", t: "21:00" },
+  { id: "flashtv", n: "Flash TV", c: "ulusal", m3u8: "https://mn-nl.mncdn.com/blutv_flashtv/live.m3u8", logo: "https://i.imgur.com/L0NHKBM.png", t: "20:00" },
+
+  // Haber Kanalları
+  { id: "ahaber", n: "A Haber", c: "haber", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png", t: "20:00" },
+  { id: "haberturk", n: "Habertürk TV", c: "haber", m3u8: "https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8", logo: "https://i.imgur.com/6Tw3rUp.png", t: "20:00" },
+  { id: "ntv", n: "NTV", c: "haber", m3u8: "https://dogus-live.daioncdn.net/ntv/ntv.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/NTV_%28Turkey%29_logo.svg/500px-NTV_%28Turkey%29_logo.svg.png", t: "20:00" },
+  { id: "24tv", n: "24 TV", c: "haber", m3u8: "https://mn-nl.mncdn.com/kanal24/smil:kanal24.smil/playlist.m3u8", logo: "https://i.imgur.com/8FO41es.png", t: "20:00" },
+  { id: "halktv", n: "Halk TV", c: "haber", m3u8: "https://halktv-live.daioncdn.net/halktv/halktv.m3u8", logo: "https://i.imgur.com/xM0HA30.png", t: "20:00" },
+  { id: "tele1", n: "Tele 1", c: "haber", m3u8: "https://tele1-live.ercdn.net/tele1/tele1.m3u8", logo: "https://upload.wikimedia.org/wikipedia/tr/4/43/Tele1_logosu.png", t: "20:00" },
+  { id: "bloomberght", n: "Bloomberg HT", c: "haber", m3u8: "https://ciner.daioncdn.net/bloomberght/bloomberght.m3u8", logo: "https://i.imgur.com/bmkXfIE.png", t: "18:00" },
+  { id: "akittv", n: "Akit TV", c: "haber", m3u8: "https://akittv-live.ercdn.net/akittv/akittv.m3u8", logo: "https://i.imgur.com/oGto929.png", t: "20:00" },
+  { id: "tbmmtv", n: "TBMM TV", c: "haber", m3u8: "https://meclistv-live.ercdn.net/meclistv/meclistv.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/TBMM_TV_logo.svg/500px-TBMM_TV_logo.svg.png", t: "14:00" },
+  { id: "trthaber_yt", n: "TRT Haber (YouTube)", c: "haber", y: "wQyRme4Sans", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/500px-TRT_1_logo_%282021-%29.svg.png", t: "19:00" },
+  { id: "cnnturk_yt", n: "CNN Türk (YouTube)", c: "haber", y: "6N8_r2uwLEc", t: "20:00" },
+  { id: "szctv_yt", n: "Sözcü TV (YouTube)", c: "haber", y: "ztmY_cCtUl0", t: "20:00" },
+
+  // Spor Kanalları
+  { id: "aspor", n: "A Spor", c: "spor", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8", logo: "https://i.imgur.com/ZhkZzLf.png", t: "22:00" },
+  { id: "htspor", n: "HT Spor TV", c: "spor", m3u8: "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web", logo: "https://www.htspor.com/images/manifest/social-share-logo.png", t: "21:00" },
+  { id: "tabiispor6", n: "Tabii Spor 6", c: "spor", m3u8: "https://vbtob9hyq58eiophct5qctxr2.medya.trt.com.tr/master.m3u8", logo: "https://cms-tabii-public-image.tabii.com/int/w300/43020.jpeg", t: "21:00" },
+
+  // Çocuk & Belgesel & Müzik
+  { id: "minikacocuk", n: "Minika Çocuk", c: "cocuk", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8", logo: "https://i.imgur.com/VCywMTv.png", t: "17:00" },
+  { id: "minikago", n: "Minika Go", c: "cocuk", m3u8: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8", logo: "https://i.imgur.com/qIoipDq.png", t: "17:00" },
+  { id: "cgtn", n: "CGTN Documentary", c: "belgesel", m3u8: "https://mn-nl.mncdn.com/dogusdyg_drone/cgtn/playlist.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/CGTN_Documentary_logo.png/500px-CGTN_Documentary_logo.png", t: "20:00" },
+  { id: "gzt", n: "GZT TV", c: "belgesel", m3u8: "https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GZT_logo.svg/500px-GZT_logo.svg.png", t: "20:00" },
+  { id: "kralpop", n: "Kral Pop TV", c: "muzik", m3u8: "https://dogus-live.daioncdn.net/kralpoptv/playlist.m3u8", logo: "https://i.imgur.com/ch365lh.png", t: "18:00" },
+  { id: "nr1turk", n: "Number 1 Türk", c: "muzik", m3u8: "https://mn-nl.mncdn.com/blutv_nr1turk2/live.m3u8", logo: "https://i.imgur.com/18zjk3q.png", t: "18:00" },
+
+  // Eski Diziler (YouTube Arşiv)
   { id: "behzatc", n: "Behzat Ç. (Tüm Bölümler)", c: "eski", pl: "PL2ofmJ1NPv0ByDdSxX69jdvrnrIgywwFT", t: "22:00" },
   { id: "leylailemecnun", n: "Leyla ile Mecnun", c: "eski", y: "9RTyy-LxxDA", t: "21:00" }
 ];
@@ -51,6 +84,47 @@ const startSession = (res, uid) => {
 const app = express();
 app.use(express.json());
 app.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+
+// M3U8 Sunucu Köprüsü (CORS ve User-Agent Engelini Aşar)
+app.get('/api/proxy', async (req, res) => {
+  const targetUrl = req.query.url;
+  if (!targetUrl || !targetUrl.startsWith('http')) return res.status(400).send('Geçersiz URL');
+  try {
+    const parsed = new URL(targetUrl);
+    const response = await fetch(targetUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': parsed.origin + '/'
+      }
+    });
+    if (!response.ok) return res.status(response.status).send('Yayın sunucusu yanıt vermedi');
+    const cType = response.headers.get('content-type') || '';
+    res.setHeader('Access-Control-Allow-Origin', '*');
+
+    if (cType.includes('mpegurl') || targetUrl.includes('.m3u8')) {
+      const text = await response.text();
+      const rewritten = text.split('\n').map(line => {
+        const l = line.trim();
+        if (!l || l.startsWith('#')) {
+          return l.replace(/URI="([^"]+)"/g, (_, u) => {
+            const abs = new URL(u, targetUrl).href;
+            return `URI="/api/proxy?url=${encodeURIComponent(abs)}"`;
+          });
+        }
+        const abs = new URL(l, targetUrl).href;
+        return `/api/proxy?url=${encodeURIComponent(abs)}`;
+      }).join('\n');
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+      return res.send(rewritten);
+    } else {
+      res.setHeader('Content-Type', cType || 'video/mp2t');
+      const buf = Buffer.from(await response.arrayBuffer());
+      return res.send(buf);
+    }
+  } catch (err) {
+    res.status(502).send('Proxy hatası: ' + err.message);
+  }
+});
 
 const need = (req, res, next) => { req.user = userOf(req); req.user ? next() : res.status(401).json({ error: 'Önce giriş yapın.' }); };
 
@@ -108,20 +182,26 @@ app.post('/api/fav/:id', need, (req, res) => {
   res.json({ fav: idx === -1 });
 });
 
+// Yönetici: Kanal / Dizi Ekleme (Hem M3U8 hem YouTube destekli)
 app.post('/api/admin/add', (req, res) => {
-  const { pass, name, category, link, time } = req.body || {};
+  const { pass, name, category, link, logo, time } = req.body || {};
   if (pass !== ADMIN_PASS) return res.status(403).json({ error: 'Yönetici şifresi hatalı!' });
-  if (!name || !link) return res.status(400).json({ error: 'İsim ve YouTube linki zorunludur.' });
+  if (!name || !link) return res.status(400).json({ error: 'İsim ve yayın linki zorunludur.' });
 
   const id = name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Math.floor(Math.random() * 1000);
-  const item = { id, n: name.trim(), c: category || 'haber', t: time || '20:00' };
+  const item = { id, n: name.trim(), c: category || 'ulusal', t: time || '20:00' };
+  if (logo && logo.trim()) item.logo = logo.trim();
 
-  const plMatch = link.match(/[?&]list=([^&#]+)/);
-  const vMatch = link.match(/(?:v=|youtu\.be\/|embed\/|live\/)([a-zA-Z0-9_-]{11})/);
-
-  if (plMatch) item.pl = plMatch[1];
-  else if (vMatch) item.y = vMatch[1];
-  else item.y = link.trim();
+  const cleanLink = link.trim();
+  if (cleanLink.includes('.m3u8')) {
+    item.m3u8 = cleanLink;
+  } else {
+    const plMatch = cleanLink.match(/[?&]list=([^&#]+)/);
+    const vMatch = cleanLink.match(/(?:v=|youtu\.be\/|embed\/|live\/)([a-zA-Z0-9_-]{11})/);
+    if (plMatch) item.pl = plMatch[1];
+    else if (vMatch) item.y = vMatch[1];
+    else item.y = cleanLink;
+  }
 
   db.channels.unshift(item);
   saveDB();
@@ -150,6 +230,8 @@ const HTML_PAGE = `<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CanlıTV+ | Kesintisiz Yayın & Sohbet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
     <style>
         :root {
             --bg: #07090e;
@@ -162,7 +244,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             --text: #f8fafc;
             --muted: #94a3b8;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         body {
             background: radial-gradient(circle at top left, #131b2e, #07090e 60%);
             color: var(--text);
@@ -171,7 +253,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             flex-direction: column;
         }
         header {
-            background: rgba(10, 14, 23, 0.8);
+            background: rgba(10, 14, 23, 0.85);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
             padding: 14px 28px;
@@ -184,9 +266,10 @@ const HTML_PAGE = `<!DOCTYPE html>
             flex-wrap: wrap;
             gap: 12px;
         }
-        .brand { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 700; }
         .brand-badge { background: var(--primary); color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 12px var(--primary-glow); }
         .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
         button {
             padding: 9px 16px;
             border-radius: 10px;
@@ -205,17 +288,19 @@ const HTML_PAGE = `<!DOCTYPE html>
         button.glass { background: rgba(255,255,255,0.06); border-color: var(--border); color: var(--text); box-shadow: none; }
         button.glass:hover { background: rgba(255,255,255,0.12); }
         button.emerald { background: var(--accent); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); }
+
         .layout {
             display: grid;
-            grid-template-columns: 310px 1fr 340px;
+            grid-template-columns: 330px 1fr 340px;
             gap: 20px;
             padding: 20px 28px;
-            max-width: 1720px;
+            max-width: 1750px;
             margin: 0 auto;
             width: 100%;
             flex: 1;
         }
         @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; padding: 15px; } }
+
         .panel {
             background: var(--surface);
             backdrop-filter: blur(12px);
@@ -225,8 +310,8 @@ const HTML_PAGE = `<!DOCTYPE html>
             display: flex;
             flex-direction: column;
         }
+
         .sidebar { max-height: calc(100vh - 105px); }
-        .search-wrap { position: relative; margin-bottom: 12px; }
         .search-input {
             width: 100%;
             padding: 10px 14px;
@@ -236,50 +321,62 @@ const HTML_PAGE = `<!DOCTYPE html>
             color: #fff;
             font-size: 0.88rem;
             outline: none;
-            transition: border 0.2s;
+            margin-bottom: 12px;
         }
         .search-input:focus { border-color: var(--primary); }
+
         .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
         .pill {
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 8px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 600;
             background: rgba(255,255,255,0.04);
             color: var(--muted);
             cursor: pointer;
-            border: 1px solid transparent;
             transition: all 0.2s;
         }
         .pill:hover { color: #fff; background: rgba(255,255,255,0.08); }
         .pill.active { background: var(--primary); color: #fff; box-shadow: 0 2px 10px var(--primary-glow); }
+
         .ch-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; flex: 1; }
         .ch-list::-webkit-scrollbar, .chat-feed::-webkit-scrollbar { width: 5px; }
         .ch-list::-webkit-scrollbar-thumb, .chat-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+
         .ch-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 11px 14px;
+            padding: 10px 12px;
             border-radius: 12px;
             background: rgba(255,255,255,0.03);
             border: 1px solid transparent;
             cursor: pointer;
             transition: all 0.2s;
+            gap: 10px;
         }
         .ch-card:hover { background: var(--surface-hover); transform: translateX(3px); }
         .ch-card.active {
             background: linear-gradient(90deg, rgba(244,63,94,0.18), rgba(244,63,94,0.04));
             border-color: rgba(244,63,94,0.5);
         }
-        .ch-meta { flex: 1; }
-        .ch-title { font-weight: 600; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
-        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
-        .ch-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+        .ch-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.08);
+            object-fit: contain;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+        .ch-meta { flex: 1; min-width: 0; }
+        .ch-title { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ch-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
         .ch-btns { display: flex; align-items: center; gap: 2px; }
         .icon-btn { background: none; border: none; padding: 5px; font-size: 1rem; color: var(--muted); box-shadow: none; }
         .icon-btn:hover { color: #fff; transform: scale(1.15); box-shadow: none; }
         .icon-btn.fav-on { color: #fbbf24; }
+
         .stage { gap: 16px; }
         .screen {
             width: 100%;
@@ -291,18 +388,32 @@ const HTML_PAGE = `<!DOCTYPE html>
             border: 1px solid var(--border);
             position: relative;
         }
-        iframe { width: 100%; height: 100%; border: none; }
+        iframe, video { width: 100%; height: 100%; border: none; background: #000; }
+        .status-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7,9,14,0.88);
+            text-align: center;
+            padding: 20px;
+            gap: 12px;
+        }
         .now-playing {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            padding: 4px 4px 0;
         }
-        .np-title { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .np-info { color: var(--muted); font-size: 0.83rem; margin-top: 4px; }
+        .np-left { display: flex; align-items: center; gap: 12px; }
+        .np-logo { width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.08); object-fit: contain; padding: 5px; }
+        .np-title { font-size: 1.25rem; font-weight: 700; }
+        .np-info { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
         .stats-pill { background: rgba(255,255,255,0.06); padding: 7px 13px; border-radius: 10px; font-size: 0.83rem; color: var(--muted); border: 1px solid var(--border); }
+
         .chat-panel { max-height: calc(100vh - 105px); }
         .chat-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
         .chat-feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 4px; }
@@ -317,6 +428,8 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
         .bubble b { color: #fb7185; font-weight: 600; margin-right: 6px; }
         .chat-input-row { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .chat-input-row .search-input { margin-bottom: 0; }
+
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); align-items: center; justify-content: center; z-index: 100; padding: 15px; }
         .modal.open { display: flex; }
         .modal-box {
@@ -325,11 +438,10 @@ const HTML_PAGE = `<!DOCTYPE html>
             border-radius: 16px;
             padding: 24px;
             width: 100%;
-            max-width: 400px;
+            max-width: 410px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.7);
         }
         select, .m-input {
             width: 100%;
@@ -341,7 +453,6 @@ const HTML_PAGE = `<!DOCTYPE html>
             font-size: 0.9rem;
             outline: none;
         }
-        select:focus, .m-input:focus { border-color: var(--primary); }
     </style>
 </head>
 <body>
@@ -349,26 +460,27 @@ const HTML_PAGE = `<!DOCTYPE html>
 <header>
     <div class="brand">
         <span>📺 CanlıTV</span>
-        <span class="brand-badge">Canlı</span>
+        <span class="brand-badge">HD Yayın</span>
     </div>
     <div class="top-actions">
         <button class="emerald" id="btnAddOpen">+ Kanal / Dizi Ekle</button>
-        <button class="glass" id="btnReset">↻ Listeyi Sıfırla</button>
+        <button class="glass" id="btnReset">↻ Listeyi Güncelle</button>
         <div id="authArea" style="display:flex; gap:8px; align-items:center;"></div>
     </div>
 </header>
 
 <div class="layout">
     <aside class="panel sidebar">
-        <div class="search-wrap">
-            <input type="text" id="searchBox" class="search-input" placeholder="Kanal veya dizi ara...">
-        </div>
+        <input type="text" id="searchBox" class="search-input" placeholder="Kanal veya dizi ara...">
         <div class="pills" id="catTabs">
             <span class="pill active" data-c="all">Tümü</span>
-            <span class="pill" data-c="fav">★ Favoriler</span>
+            <span class="pill" data-c="fav">★ Favori</span>
+            <span class="pill" data-c="ulusal">Ulusal</span>
             <span class="pill" data-c="haber">Haber</span>
             <span class="pill" data-c="spor">Spor</span>
             <span class="pill" data-c="cocuk">Çocuk</span>
+            <span class="pill" data-c="belgesel">Belgesel</span>
+            <span class="pill" data-c="muzik">Müzik</span>
             <span class="pill" data-c="eski">Diziler</span>
         </div>
         <div class="ch-list" id="channelList"></div>
@@ -377,9 +489,12 @@ const HTML_PAGE = `<!DOCTYPE html>
     <main class="panel stage">
         <div class="screen" id="playerArea"></div>
         <div class="now-playing">
-            <div>
-                <div class="np-title" id="currentTitle">Yükleniyor...</div>
-                <div class="np-info" id="currentSub"></div>
+            <div class="np-left">
+                <img id="currentLogo" class="np-logo" src="" alt="" style="display:none;">
+                <div>
+                    <div class="np-title" id="currentTitle">Yükleniyor...</div>
+                    <div class="np-info" id="currentSub"></div>
+                </div>
             </div>
             <div style="display:flex; gap:10px; align-items:center;">
                 <span class="stats-pill" id="viewCount">👁 0 izlenme</span>
@@ -418,12 +533,16 @@ const HTML_PAGE = `<!DOCTYPE html>
         <h3>Yeni Yayın veya Dizi Ekle</h3>
         <input type="text" id="aName" class="m-input" placeholder="Kanal veya Dizi Adı">
         <select id="aCat">
+            <option value="ulusal">Ulusal</option>
             <option value="haber">Haber</option>
             <option value="spor">Spor</option>
             <option value="cocuk">Çocuk</option>
+            <option value="belgesel">Belgesel</option>
+            <option value="muzik">Müzik</option>
             <option value="eski">Eski Dizi / Oynatma Listesi</option>
         </select>
-        <input type="text" id="aLink" class="m-input" placeholder="YouTube Canlı Yayın veya Playlist Linki">
+        <input type="text" id="aLink" class="m-input" placeholder=".m3u8 Yayın Linki veya YouTube Linki">
+        <input type="text" id="aLogo" class="m-input" placeholder="Logo URL (İsteğe bağlı)">
         <input type="text" id="aTime" class="m-input" placeholder="Bildirim Saati (Örn: 20:00)" value="20:00">
         <input type="password" id="aPass" class="m-input" placeholder="Yönetici Şifresi (Varsayılan: 123456)">
         <p id="addErr" style="color:#fb7185; font-size:0.83rem;"></p>
@@ -433,7 +552,8 @@ const HTML_PAGE = `<!DOCTYPE html>
 </div>
 
 <script>
-    let items = [], state = { me: null, views: {}, favs: [] }, activeItem = null, activeCat = 'all', ws = null, isRegister = false;
+    let items = [], state = { me: null, views: {}, favs: [] }, activeItem = null, activeCat = 'all', ws = null, isRegister = false, hlsInstance = null;
+    const FALLBACK_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>';
 
     async function refreshState() {
         const res = await fetch('/api/state');
@@ -481,11 +601,17 @@ const HTML_PAGE = `<!DOCTYPE html>
             const card = document.createElement('div');
             card.className = 'ch-card' + (activeItem && activeItem.id === i.id ? ' active' : '');
 
+            const img = document.createElement('img');
+            img.className = 'ch-logo';
+            img.src = i.logo || FALLBACK_LOGO;
+            img.onerror = () => { img.src = FALLBACK_LOGO; };
+
             const meta = document.createElement('div');
             meta.className = 'ch-meta';
-            meta.innerHTML = '<div class="ch-title"><span class="live-dot"></span>' + i.n + '</div>' +
-                             '<div class="ch-sub">👁 ' + (state.views[i.id] || 0) + ' • Bildirim: ' + (i.t || '-') + '</div>';
-            meta.onclick = () => selectItem(i);
+            meta.innerHTML = '<div class="ch-title">' + i.n + '</div>' +
+                             '<div class="ch-sub">👁 ' + (state.views[i.id] || 0) + ' • ' + (i.m3u8 ? 'HD Canlı' : 'YouTube') + '</div>';
+
+            card.onclick = () => selectItem(i);
 
             const btns = document.createElement('div');
             btns.className = 'ch-btns';
@@ -501,16 +627,54 @@ const HTML_PAGE = `<!DOCTYPE html>
             dBtn.onclick = (e) => { e.stopPropagation(); deleteChannel(i.id, i.n); };
 
             btns.append(fBtn, dBtn);
-            card.append(meta, btns);
+            card.append(img, meta, btns);
             list.appendChild(card);
         });
+    }
+
+    function playM3u8(box, url, useProxy) {
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        box.innerHTML = '<video id="hlsVideo" controls autoplay playsinline></video>';
+        const video = document.getElementById('hlsVideo');
+        const streamSrc = useProxy ? '/api/proxy?url=' + encodeURIComponent(url) : url;
+
+        if (Hls.isSupported()) {
+            const hls = new Hls({ maxBufferLength: 30 });
+            hlsInstance = hls;
+            hls.loadSource(streamSrc);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+            hls.on(Hls.Events.ERROR, (_, data) => {
+                if (data.fatal) {
+                    if (!useProxy) {
+                        playM3u8(box, url, true);
+                    } else {
+                        box.innerHTML = '<div class="status-overlay"><p style="font-size:1.1rem; font-weight:600;">⚠️ Bu yayın şu an sunucu tarafından engelleniyor veya geçici olarak kapalı.</p><p style="color:#94a3b8; font-size:0.85rem;">Sol listeden başka bir kanala geçebilirsiniz.</p></div>';
+                    }
+                }
+            });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = streamSrc;
+            video.play().catch(() => {});
+        }
     }
 
     async function selectItem(item) {
         activeItem = item;
         renderList();
-        document.getElementById('currentTitle').innerHTML = '<span class="live-dot"></span>' + item.n;
-        document.getElementById('currentSub').textContent = 'Yayın Saati: ' + (item.t || '7/24 Canlı') + ' • Favoriye eklerseniz başlangıçta e-posta bildirimi alırsınız';
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+
+        const npLogo = document.getElementById('currentLogo');
+        if (item.logo) {
+            npLogo.src = item.logo;
+            npLogo.style.display = 'block';
+            npLogo.onerror = () => { npLogo.style.display = 'none'; };
+        } else {
+            npLogo.style.display = 'none';
+        }
+
+        document.getElementById('currentTitle').textContent = item.n;
+        document.getElementById('currentSub').textContent = 'Bildirim Saati: ' + (item.t || '20:00') + ' • Favoriye eklerseniz başlangıçta e-posta bildirimi alırsınız';
         updateFavButton();
 
         const vRes = await fetch('/api/view/' + item.id, { method: 'POST' });
@@ -522,7 +686,9 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         const box = document.getElementById('playerArea');
-        if (item.pl) {
+        if (item.m3u8) {
+            playM3u8(box, item.m3u8, false);
+        } else if (item.pl) {
             box.innerHTML = '<iframe src="https://www.youtube.com/embed/videoseries?list=' + item.pl + '&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
         } else {
             box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + item.y + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
@@ -557,7 +723,7 @@ const HTML_PAGE = `<!DOCTYPE html>
     }
 
     document.getElementById('btnReset').onclick = async () => {
-        const pass = prompt('Tüm liste en güncel çalışan yayınlarla sıfırlansın mı? Yönetici şifresini girin:');
+        const pass = prompt('Kanal listesi yeni M3U8 + YouTube listesiyle güncellensin mi? Yönetici şifresini girin:');
         if (!pass) return;
         const res = await fetch('/api/admin/reset', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass })
@@ -643,6 +809,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             name: document.getElementById('aName').value,
             category: document.getElementById('aCat').value,
             link: document.getElementById('aLink').value,
+            logo: document.getElementById('aLogo').value,
             time: document.getElementById('aTime').value,
             pass: document.getElementById('aPass').value
         };
@@ -654,6 +821,7 @@ const HTML_PAGE = `<!DOCTYPE html>
         else {
             document.getElementById('aName').value = '';
             document.getElementById('aLink').value = '';
+            document.getElementById('aLogo').value = '';
             document.getElementById('addModal').classList.remove('open');
             refreshState();
         }
@@ -713,11 +881,7 @@ setInterval(() => {
         from: process.env.MAIL_FROM || 'CanlıTV <noreply@localhost>',
         to: u.email,
         subject: `“${i.n}” yayına başladı!`,
-        text: `Merhaba ${u.username},
-
-Favorindeki “${i.n}” şimdi yayında.
-${SITE}
-`
+        text: `Merhaba ${u.username},\n\nFavorindeki “${i.n}” şimdi yayında.\n${SITE}\n`
       };
       try {
         mailer ? await mailer.sendMail(msg) : console.log('[E-POSTA - SMTP ayarlı değil]', msg.to, msg.subject);
