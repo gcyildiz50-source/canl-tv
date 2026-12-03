@@ -1,0 +1,14 @@
+{
+  "name": "canli-tv",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14",
+    "ws": "^8.18.0"
+  }
+}
