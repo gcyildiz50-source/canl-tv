@@ -1,32 +1,96 @@
 const express = require('express');
+const http = require('http');
+const https = require('https');
+const { URL } = require('url');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// M3U8 CORS Engelini Aşan Sunucu Köprüsü (Proxy)
+app.get('/proxy', (req, res) => {
+  const targetUrl = req.query.url;
+  if (!targetUrl) return res.status(400).send('URL eksik');
+
+  try {
+    const parsedUrl = new URL(targetUrl);
+    const client = parsedUrl.protocol === 'https:' ? https : http;
+
+    const options = {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Referer': parsedUrl.origin + '/',
+        'Origin': parsedUrl.origin
+      }
+    };
+
+    client.get(targetUrl, options, (streamRes) => {
+      if (streamRes.statusCode >= 300 && streamRes.statusCode < 400 && streamRes.headers.location) {
+        const redirectUrl = new URL(streamRes.headers.location, targetUrl).toString();
+        return res.redirect('/proxy?url=' + encodeURIComponent(redirectUrl));
+      }
+
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      const contentType = streamRes.headers['content-type'] || '';
+
+      if (targetUrl.includes('.m3u8') || contentType.includes('mpegurl')) {
+        let body = '';
+        streamRes.setEncoding('utf8');
+        streamRes.on('data', chunk => body += chunk);
+        streamRes.on('end', () => {
+          const rewritten = body.split('\n').map(line => {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('#')) {
+              if (trimmed.includes('URI="')) {
+                return trimmed.replace(/URI="([^"]+)"/g, (match, uri) => {
+                  const abs = new URL(uri, targetUrl).toString();
+                  return `URI="/proxy?url=${encodeURIComponent(abs)}"`;
+                });
+              }
+              return line;
+            }
+            const absUrl = new URL(trimmed, targetUrl).toString();
+            return '/proxy?url=' + encodeURIComponent(absUrl);
+          }).join('\n');
+
+          res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+          res.send(rewritten);
+        });
+      } else {
+        if (contentType) res.setHeader('Content-Type', contentType);
+        streamRes.pipe(res);
+      }
+    }).on('error', () => {
+      res.status(500).send('Yayın alınamadı');
+    });
+  } catch (e) {
+    res.status(400).send('Geçersiz URL');
+  }
+});
+
 const defaultChannels = [
-  // Resmi M3U8 Canlı TV Kanalları (Hls.js ile doğrudan çalışır)
-  { name: "TRT 1 HD", category: "Ulusal", type: "m3u8", url: "https://tv-trt1.medya.trt.com.tr/master_720.m3u8" },
-  { name: "Kanal D HD", category: "Ulusal", type: "m3u8", url: "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3" },
-  { name: "Show TV HD", category: "Ulusal", type: "m3u8", url: "https://ciner-live.daioncdn.net/showtv/showtv_1080p.m3u8" },
-  { name: "Star TV HD", category: "Ulusal", type: "m3u8", url: "https://dogus-live.daioncdn.net/startv/startv_720p.m3u8" },
-  { name: "TV8 HD", category: "Ulusal", type: "m3u8", url: "https://tv8-live.daioncdn.net/tv8/tv8_1080p.m3u8" },
-  { name: "Kanal 7 HD", category: "Ulusal", type: "m3u8", url: "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8" },
-  { name: "TRT 2 HD", category: "Ulusal", type: "m3u8", url: "https://tv-trt2.medya.trt.com.tr/master_720.m3u8" },
-  { name: "Habertürk TV", category: "Haber", type: "m3u8", url: "https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8" },
-  { name: "Halk TV", category: "Haber", type: "m3u8", url: "https://halktv-live.daioncdn.net/halktv/halktv.m3u8" },
-  { name: "24 TV", category: "Haber", type: "m3u8", url: "https://mn-nl.mncdn.com/kanal24/smil:kanal24.smil/playlist.m3u8" },
-  { name: "TRT Spor HD", category: "Spor", type: "m3u8", url: "https://tv-trtspor1.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Spor Yıldız", category: "Spor", type: "m3u8", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
-  { name: "HT Spor HD", category: "Spor", type: "m3u8", url: "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web" },
-  { name: "TRT Müzik", category: "Müzik", type: "m3u8", url: "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8" },
-  { name: "Kral Pop TV", category: "Müzik", type: "m3u8", url: "https://dogus-live.daioncdn.net/kralpoptv/kralpoptv_720p.m3u8" },
+  // Resmi M3U8 Canlı TV Kanalları (Proxy üzerinden engelsiz çalışır)
+  { name: "TRT 1 HD", category: "Ulusal", type: "m3u8", url: "https://trt.com.tr" },
+  { name: "TRT 2 HD", category: "Ulusal", type: "m3u8", url: "https://trt.com.tr" },
+  { name: "Show TV HD", category: "Ulusal", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "Star TV HD", category: "Ulusal", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "TV8 HD", category: "Ulusal", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "Kanal 7 HD", category: "Ulusal", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "Habertürk TV", category: "Haber", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "Halk TV", category: "Haber", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "24 TV", category: "Haber", type: "m3u8", url: "https://mncdn.com" },
+  { name: "TRT Spor HD", category: "Spor", type: "m3u8", url: "https://trt.com.tr" },
+  { name: "TRT Spor Yıldız", category: "Spor", type: "m3u8", url: "https://trt.com.tr" },
+  { name: "HT Spor HD", category: "Spor", type: "m3u8", url: "https://daioncdn.net" },
+  { name: "TRT Müzik", category: "Müzik", type: "m3u8", url: "https://trt.com.tr" },
+  { name: "Kral Pop TV", category: "Müzik", type: "m3u8", url: "https://daioncdn.net" },
 
   // Senin Verdiğin Çalışan 7/24 YouTube Dizileri
-  { name: "Kiraz Mevsimi (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/zVMWX2TAHJE" },
-  { name: "Yeşil Deniz (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/DKbXb7x38_Y" },
-  { name: "Kardeş Payı (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/eYeu4VUkhYc" },
-  { name: "Erkenci Kuş (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/OZ_YM_w-jWQ" },
-  { name: "7 Numara (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/rS5dHYQsSxs" },
-  { name: "Taşacak Bu Deniz (7/24)", category: "Dizi", type: "youtube", url: "https://www.youtube.com/embed/MVjIaSmOs3g" }
+  { name: "Kiraz Mevsimi (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" },
+  { name: "Yeşil Deniz (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" },
+  { name: "Kardeş Payı (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" },
+  { name: "Erkenci Kuş (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" },
+  { name: "7 Numara (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" },
+  { name: "Taşacak Bu Deniz (7/24)", category: "Dizi", type: "youtube", url: "https://youtube.com" }
 ];
 
 app.get('/', (req, res) => {
@@ -36,8 +100,8 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Canlı TV (M3U8) & 7/24 Dizi</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <title>Canlı TV & 7/24 Dizi</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #0f1014; color: #ffffff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -95,14 +159,14 @@ app.get('/', (req, res) => {
       </div>
     </div>
     <div class="player-area">
-      <video id="hlsPlayer" controls autoplay playsinline></video>
-      <iframe id="ytPlayer" class="hidden" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      <video id="hlsPlayer" controls autoplay muted playsinline></video>
+      <iframe id="ytPlayer" class="hidden" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
     </div>
   </div>
 
   <script>
     const builtInChannels = ${JSON.stringify(defaultChannels)};
-    let savedChannels = JSON.parse(localStorage.getItem('myPermanentChannels_v2') || '[]');
+    let savedChannels = JSON.parse(localStorage.getItem('myPermanentChannels_v3') || '[]');
     let allChannels = [...builtInChannels, ...savedChannels];
     let currentCategory = 'Tümü';
     let activeUrl = builtInChannels[0].url;
@@ -110,127 +174,3 @@ app.get('/', (req, res) => {
 
     function detectTypeAndFormat(url) {
       if (url.includes('.m3u8')) {
-        return { type: 'm3u8', url: url };
-      }
-      if (url.includes('/embed/')) return { type: 'youtube', url: url };
-      let videoId = '';
-      if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
-      else if (url.includes('youtube.com/live/')) videoId = url.split('youtube.com/live/')[1].split('?')[0];
-      else if (url.includes('v=')) videoId = url.split('v=')[1].split('&')[0];
-      return videoId
-        ? { type: 'youtube', url: 'https://www.youtube.com/embed/' + videoId }
-        : { type: 'youtube', url: url };
-    }
-
-    function playStream(ch) {
-      activeUrl = ch.url;
-      const videoEl = document.getElementById('hlsPlayer');
-      const ytEl = document.getElementById('ytPlayer');
-
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-
-      if (ch.type === 'm3u8' || ch.url.includes('.m3u8')) {
-        ytEl.src = '';
-        ytEl.classList.add('hidden');
-        videoEl.classList.remove('hidden');
-
-        if (Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(ch.url);
-          hlsInstance.attachMedia(videoEl);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
-            videoEl.play().catch(() => {});
-          });
-        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = ch.url;
-          videoEl.play().catch(() => {});
-        }
-      } else {
-        videoEl.pause();
-        videoEl.src = '';
-        videoEl.classList.add('hidden');
-        ytEl.classList.remove('hidden');
-        ytEl.src = ch.url + (ch.url.includes('?') ? '&autoplay=1' : '?autoplay=1');
-      }
-      renderChannels();
-    }
-
-    function filterCat(cat, btn) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderChannels();
-    }
-
-    function renderChannels() {
-      const list = document.getElementById('channelList');
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      list.innerHTML = '';
-
-      allChannels.forEach((ch) => {
-        const matchCat = currentCategory === 'Tümü' || ch.category === currentCategory;
-        const matchSearch = ch.name.toLowerCase().includes(query);
-        if (matchCat && matchSearch) {
-          const div = document.createElement('div');
-          div.className = 'channel-item' + (ch.url === activeUrl ? ' active' : '');
-
-          const titleSpan = document.createElement('span');
-          titleSpan.textContent = ch.name;
-
-          const rightDiv = document.createElement('div');
-          rightDiv.className = 'channel-right';
-
-          const badge = document.createElement('span');
-          badge.className = 'channel-badge';
-          badge.textContent = ch.category;
-          rightDiv.appendChild(badge);
-
-          if (ch.isCustom) {
-            const delBtn = document.createElement('button');
-            delBtn.className = 'del-btn';
-            delBtn.textContent = 'Sil';
-            delBtn.onclick = (e) => {
-              e.stopPropagation();
-              savedChannels = savedChannels.filter(item => item.url !== ch.url);
-              localStorage.setItem('myPermanentChannels_v2', JSON.stringify(savedChannels));
-              allChannels = [...builtInChannels, ...savedChannels];
-              renderChannels();
-            };
-            rightDiv.appendChild(delBtn);
-          }
-
-          div.appendChild(titleSpan);
-          div.appendChild(rightDiv);
-          div.onclick = () => playStream(ch);
-          list.appendChild(div);
-        }
-      });
-    }
-
-    function addCustomChannel() {
-      const name = document.getElementById('newName').value.trim();
-      const rawUrl = document.getElementById('newUrl').value.trim();
-      if (!name || !rawUrl) return alert('Lütfen isim ve link girin.');
-      const parsed = detectTypeAndFormat(rawUrl);
-      const newObj = { name, category: 'Dizi', type: parsed.type, url: parsed.url, isCustom: true };
-      savedChannels.push(newObj);
-      localStorage.setItem('myPermanentChannels_v2', JSON.stringify(savedChannels));
-      allChannels = [...builtInChannels, ...savedChannels];
-      document.getElementById('newName').value = '';
-      document.getElementById('newUrl').value = '';
-      playStream(newObj);
-    }
-
-    playStream(builtInChannels[0]);
-  </script>
-</body>
-</html>
-  `);
-});
-
-app.listen(PORT, () => {
-  console.log(\`Sunucu \${PORT} portunda çalışıyor.\`);
-});
