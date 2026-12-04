@@ -72,7 +72,8 @@ const defaultChannels = [
 ];
 
 app.get('/', (req, res) => {
-  res.send(`<!DOCTYPE html>
+  res.send
+    (`<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
