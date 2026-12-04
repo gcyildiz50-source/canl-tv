@@ -113,7 +113,7 @@ app.get('/', (req, res) => {
 </head>
 <body>
   <header>
-    <h1>CANLI TV & 7/24 DIZI</h1>
+    <h3>CANLI TV & 7/24 DIZI</h1>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Kanal veya dizi ara..." onkeyup="renderChannels()">
     </div>
