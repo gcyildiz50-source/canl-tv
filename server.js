@@ -4,9 +4,9 @@ const PORT = process.env.PORT || 3000;
 
 const defaultChannels = [
   // Ulusal TV Kanalları (Gerçek YouTube Resmi Kanal ve Canlı Yayın ID'leri)
-  { name: "TRT 1", category: "Ulusal", url: "https://www.youtube.com/embed/live_stream?channel=UCvFudBDDILdDljN4VIZ4Msw" },
+  { name: "TRT 1", category: "Ulusal", url: "https://youtube.com" },
   { name: "TRT Haber", category: "Haber", url: "https://www.youtube.com/embed/qArGLXOFXf0" },
-  { name: "TRT Spor", category: "Spor", url: "https://www.youtube.com/embed/live_stream?channel=UC2X2-P42vK1vV_x_L_2L7_w" },
+  { name: "TRT Spor", category: "Spor", url: "https://youtube.com" },
   { name: "TRT Çocuk", category: "Çocuk", url: "https://www.youtube.com/embed/0LF_8v329dk" },
 
   // Senin Verdiğin Çalışan 7/24 Diziler
@@ -21,12 +21,12 @@ const defaultChannels = [
   { name: "Medcezir (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/aNcVsWTQ-qs" },
   { name: "Sihirli Annem (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/i3R2hT59nio" },
   { name: "Selena (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/1lyLi6l74fs" },
-  { name: "Tatlı Hayat (HD Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLZmmg6EtNHsaLqOuegR8qzlJj5Jt9Uikp" },
-  { name: "Acemi Cadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLS6oGeoVGtv7TuNrLy5da0GX_pnxtxT6L" },
-  { name: "Dadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLbWphAONp8HUCssr34njz64fqNTaWJZ3c" },
-  { name: "Aşk Oyunu (1. Bölüm & Liste)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL7PaWSbyq9a5AJkABiN0hBDgHrQR-tzhh" },
-  { name: "Yaz Şarkısı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLAvETdGmHsMFu2G4X3A7dJWrea39bCt6v" },
-  { name: "Gelsin Hayat Bildiği Gibi", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL5ReKt064oo_WziqACFo1YV6lDl6J_JTC" }
+  { name: "Tatlı Hayat (HD Bölümler)", category: "Dizi", url: "https://youtube.com" },
+  { name: "Acemi Cadı (Tüm Bölümler)", category: "Dizi", url: "https://youtube.com" },
+  { name: "Dadı (Tüm Bölümler)", category: "Dizi", url: "https://youtube.com" },
+  { name: "Aşk Oyunu (1. Bölüm & Liste)", category: "Dizi", url: "https://youtube.com" },
+  { name: "Yaz Şarkısı (Tüm Bölümler)", category: "Dizi", url: "https://youtube.com" },
+  { name: "Gelsin Hayat Bildiği Gibi", category: "Dizi", url: "https://youtube.com" }
 ];
 
 app.get('/', (req, res) => {
@@ -106,7 +106,7 @@ app.get('/', (req, res) => {
       if (url.includes('/embed/')) return url;
       let videoId = '';
       if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
-      else if (url.includes('youtube.com/live/')) videoId = url.split('youtube.com/live/')[1].split('?')[0];
+      else if (url.includes('://youtube.com')) videoId = url.split('://youtube.com')[1].split('?')[0];
       else if (url.includes('v=')) videoId = url.split('v=')[1].split('&')[0];
       return videoId ? 'https://www.youtube.com/embed/' + videoId : url;
     }
@@ -162,5 +162,5 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Sunucu ${PORT} portunda çalışıyor.`);
+  console.log(\`Sunucu \${PORT} portunda çalışıyor.\`);
 });
