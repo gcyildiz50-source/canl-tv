@@ -3,13 +3,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const defaultChannels = [
-  // Ulusal TV Kanalları
-  { name: "TRT 1", category: "Ulusal", url: "https://www.youtube.com/embed/live_stream?channel=UC3469682770" },
-  { name: "TRT Haber", category: "Haber", url: "https://www.youtube.com/embed/live_stream?channel=UCBg862626" },
-  { name: "TRT Spor", category: "Spor", url: "https://www.youtube.com/embed/live_stream?channel=UC67890" },
-  { name: "TRT Çocuk", category: "Çocuk", url: "https://www.youtube.com/embed/live_stream?channel=UC112233" },
+  // Ulusal TV Kanalları (Gerçek YouTube Resmi Kanal ve Canlı Yayın ID'leri)
+  { name: "TRT 1", category: "Ulusal", url: "https://www.youtube.com/embed/live_stream?channel=UCvFudBDDILdDljN4VIZ4Msw" },
+  { name: "TRT Haber", category: "Haber", url: "https://www.youtube.com/embed/qArGLXOFXf0" },
+  { name: "TRT Spor", category: "Spor", url: "https://www.youtube.com/embed/live_stream?channel=UC2X2-P42vK1vV_x_L_2L7_w" },
+  { name: "TRT Çocuk", category: "Çocuk", url: "https://www.youtube.com/embed/0LF_8v329dk" },
 
-  // Senin Eklediğin 7/24 Diziler
+  // Senin Verdiğin Çalışan 7/24 Diziler
   { name: "Kiraz Mevsimi (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/zVMWX2TAHJE" },
   { name: "Yeşil Deniz (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/DKbXb7x38_Y" },
   { name: "Kardeş Payı (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/eYeu4VUkhYc" },
@@ -17,16 +17,16 @@ const defaultChannels = [
   { name: "7 Numara (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/rS5dHYQsSxs" },
   { name: "Taşacak Bu Deniz (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/MVjIaSmOs3g" },
 
-  // Yeni Eklenen Nostalji & Popüler Diziler
-  { name: "Medcezir (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/live_stream?channel=UC57491321" },
-  { name: "Sihirli Annem (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLs1H9244-f048P7E7S08A7F1527A4848B" },
-  { name: "Selena (7/24)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL06A3E7037D87059B" },
-  { name: "Tatlı Hayat (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL_y_u8-237_r4P2o22n5t9T-1r2k75N0P" },
-  { name: "Acemi Cadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL86E3473D66F0C575" },
-  { name: "Dadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLB229C4D066A43D44" },
-  { name: "Aşk Oyunu (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL39F59B491A9955B9" },
-  { name: "Yaz Şarkısı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLX627128391029384" },
-  { name: "Gelsin Hayat Bildiği Gibi", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL9928374651928374" }
+  // Doğrulanmış Gerçek Canlı Yayın ve Resmi Bölüm Listeleri
+  { name: "Medcezir (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/aNcVsWTQ-qs" },
+  { name: "Sihirli Annem (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/i3R2hT59nio" },
+  { name: "Selena (7/24 Canlı)", category: "Dizi", url: "https://www.youtube.com/embed/1lyLi6l74fs" },
+  { name: "Tatlı Hayat (HD Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLZmmg6EtNHsaLqOuegR8qzlJj5Jt9Uikp" },
+  { name: "Acemi Cadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLS6oGeoVGtv7TuNrLy5da0GX_pnxtxT6L" },
+  { name: "Dadı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLbWphAONp8HUCssr34njz64fqNTaWJZ3c" },
+  { name: "Aşk Oyunu (1. Bölüm & Liste)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL7PaWSbyq9a5AJkABiN0hBDgHrQR-tzhh" },
+  { name: "Yaz Şarkısı (Tüm Bölümler)", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PLAvETdGmHsMFu2G4X3A7dJWrea39bCt6v" },
+  { name: "Gelsin Hayat Bildiği Gibi", category: "Dizi", url: "https://www.youtube.com/embed/videoseries?list=PL5ReKt064oo_WziqACFo1YV6lDl6J_JTC" }
 ];
 
 app.get('/', (req, res) => {
@@ -81,6 +81,7 @@ app.get('/', (req, res) => {
         <button class="cat-btn" onclick="filterCat('Ulusal', this)">Ulusal</button>
         <button class="cat-btn" onclick="filterCat('Haber', this)">Haber</button>
         <button class="cat-btn" onclick="filterCat('Spor', this)">Spor</button>
+        <button class="cat-btn" onclick="filterCat('Çocuk', this)">Çocuk</button>
       </div>
       <div class="channel-list" id="channelList"></div>
       <div class="add-panel">
