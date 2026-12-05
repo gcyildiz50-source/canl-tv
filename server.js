@@ -14,6 +14,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
+const CHANNELS = [
   { name: "TRT 1", category: "Canlı TV", url: "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
   { name: "TRT 2", category: "Canlı TV", url: "https://tv-trt2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Haber", category: "Canlı TV", url: "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
@@ -50,6 +51,7 @@ const PORT = process.env.PORT || 3000;
   { name: "Yabancı Filmler (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLru_XWdOhpO3ilU6E6j3JAMnXfQK0JApW" },
   { name: "Sicilyalılar Çetesi (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/watch?v=SXMRBa5rDt0" }
 ];
+
 
 
 function supabaseRequest(method, path, body, bearerToken) {
