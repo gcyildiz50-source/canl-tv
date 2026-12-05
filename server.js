@@ -45,24 +45,17 @@ const CHANNELS = [
   { name: "TLC Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PL4fGSI1pDJn5k2Q1x8H5y3L4-N4eW1z8" },
 
   { name: "7 Numara CANLI", category: "Diziler", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
-  { name: "TRT ESKİ DİZİLER ", category: "Diziler", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
-  { name: "Erkenci kuş ", category: "Diziler", url: "https://www.youtube.com/watch?v=OZ_YM_w-jWQ" },
-  { name: "yeşil çam", category: "Diziler", url: "https://www.youtube.com/watch?v=GQ6t0cq2n2c" },
-  { name: "Baht oyunu ", category: "Diziler", url: "https://www.youtube.com/watch?v=T29g4Xbi5P4" },
-  { name: "yeşil deniz canlı ", category: "Diziler", url: "https://www.youtube.com/watch?v=DKbXb7x38_Y" }
+  { name: "TRT ESKİ DİZİLER", category: "Diziler", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
+  { name: "Erkenci Kuş", category: "Diziler", url: "https://www.youtube.com/watch?v=OZ_YM_w-jWQ" },
+  { name: "Yeşil Çam", category: "Diziler", url: "https://www.youtube.com/watch?v=GQ6t0cq2n2c" },
+  { name: "Baht Oyunu", category: "Diziler", url: "https://www.youtube.com/watch?v=T29g4Xbi5P4" },
+  { name: "Yeşil Deniz Canlı", category: "Diziler", url: "https://www.youtube.com/watch?v=DKbXb7x38_Y" }
 ];
-
-
 
 function supabaseRequest(method, path, body, bearerToken) {
   return new Promise((resolve, reject) => {
     const baseUrl = new URL(SUPABASE_URL);
-    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`;
-    const payload = body ? JSON.stringify(body) : null;
-
-    const headers = {
-      'apikey': SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${bearerToken || SUPABASE_ANON_KEY}`,
+    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`; const payload = body ? JSON.stringify(body) : null;  const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${bearerToken || SUPABASE_ANON_KEY}`,
       'Content-Type': 'application/json',
       'Prefer': 'return=representation'
     };
@@ -120,73 +113,7 @@ app.post('/api/register', async (req, res) => {
 
     const existingProfile = await supabaseRequest(
       'GET',
-      `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id`
-    );
-    if (Array.isArray(existingProfile.data) && existingProfile.data.length > 0) {
-      return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
-    }
-
-    const authRes = await supabaseRequest('POST', '/auth/v1/signup', {
-      email: cleanEmail,
-      password,
-      data: { username: cleanUsername }
-    });
-
-    if (authRes.status >= 400) {
-      return res.status(authRes.status).json({
-        error: (authRes.data && (authRes.data.msg || authRes.data.error_description || authRes.data.message)) || 'Kayıt başarısız.'
-      });
-    }
-
-    const user = authRes.data && authRes.data.user ? authRes.data.user : authRes.data;
-    const accessToken = authRes.data && authRes.data.access_token ? authRes.data.access_token : null;
-
-    if (user && user.id && accessToken) {
-      await supabaseRequest(
-        'POST',
-        '/rest/v1/profiles',
-        {
-          id: user.id,
-          username: cleanUsername,
-          email: cleanEmail
-        },
-        accessToken
-      );
-    }
-
-    return res.status(200).json({
-      message: 'Kayıt oluşturuldu. E-posta adresinize gelen doğrulama bağlantısına tıklayın.',
-      userId: user ? user.id : null
-    });
-  } catch (err) {
-    return res.status(500).json({ error: 'Sunucu hatası: ' + err.message });
-  }
-});
-
-app.post('/api/login', async (req, res) => {
-  try {
-    const { email, password } = req.body || {};
-    if (!email || !password) {
-      return res.status(400).json({ error: 'E-posta ve şifre gereklidir.' });
-    }
-
-    const loginRes = await supabaseRequest('POST', '/auth/v1/token?grant_type=password', {
-      email: String(email).trim().toLowerCase(),
-      password
-    });
-
-    if (loginRes.status >= 400 || !loginRes.data || !loginRes.data.access_token) {
-      return res.status(401).json({
-        error: (loginRes.data && (loginRes.data.error_description || loginRes.data.msg || loginRes.data.message)) || 'Giriş başarısız. E-postanızı doğruladığınızdan emin olun.'
-      });
-    }
-
-    const userId = loginRes.data.user.id;
-    const accessToken = loginRes.data.access_token;
-
-    const profileRes = await supabaseRequest(
-      'GET',
-      `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`,
+      `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id` ); if (Array.isArray(existingProfile.data) && existingProfile.data.length > 0) { return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' }); }  const authRes = await supabaseRequest('POST', '/auth/v1/signup', { email: cleanEmail, password, data: { username: cleanUsername } });  if (authRes.status >= 400) { return res.status(authRes.status).json({ error: (authRes.data && (authRes.data.msg \vert{}\vert{} authRes.data.error_description \vert{}\vert{} authRes.data.message)) \vert{}\vert{} 'Kayıt başarısız.' }); }  const user = authRes.data && authRes.data.user ? authRes.data.user : authRes.data; const accessToken = authRes.data && authRes.data.access_token ? authRes.data.access_token : null;  if (user && user.id && accessToken) { await supabaseRequest( 'POST', '/rest/v1/profiles', { id: user.id, username: cleanUsername, email: cleanEmail }, accessToken ); }  return res.status(200).json({ message: 'Kayıt oluşturuldu. E-posta adresinize gelen doğrulama bağlantısına tıklayın.', userId: user ? user.id : null }); } catch (err) { return res.status(500).json({ error: 'Sunucu hatası: ' + err.message }); } });  app.post('/api/login', async (req, res) => { try { const { email, password } = req.body \vert{}\vert{} {}; if (!email \vert{}\vert{} !password) { return res.status(400).json({ error: 'E-posta ve şifre gereklidir.' }); }  const loginRes = await supabaseRequest('POST', '/auth/v1/token?grant_type=password', { email: String(email).trim().toLowerCase(), password });  if (loginRes.status >= 400 \vert{}\vert{} !loginRes.data \vert{}\vert{} !loginRes.data.access_token) { return res.status(401).json({ error: (loginRes.data && (loginRes.data.error_description \vert{}\vert{} loginRes.data.msg \vert{}\vert{} loginRes.data.message)) \vert{}\vert{} 'Giriş başarısız. E-postanızı doğruladığınızdan emin olun.' }); }  const userId = loginRes.data.user.id; const accessToken = loginRes.data.access_token;  const profileRes = await supabaseRequest( 'GET', `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`,
       null,
       accessToken
     );
@@ -237,78 +164,6 @@ app.get('/api/messages', async (req, res) => {
   }
 });
 
-io.on('connection', async (socket) => {
-  try {
-    const historyRes = await supabaseRequest(
-      'GET',
-      '/rest/v1/messages?select=id,user_id,username,text,created_at&order=created_at.asc&limit=100'
-    );
-    if (Array.isArray(historyRes.data)) {
-      socket.emit('chat history', historyRes.data);
-    }
-  } catch (_) {}
-
-  socket.on('chat message', async (payload) => {
-    try {
-      const text = payload && typeof payload.text === 'string' ? payload.text.trim() : '';
-      const token = payload && typeof payload.token === 'string' ? payload.token.trim() : '';
-
-      if (!text) return;
-      if (!token) {
-        socket.emit('chat error', 'Mesaj göndermek için giriş yapmalısınız.');
-        return;
-      }
-
-      const userRes = await supabaseRequest('GET', '/auth/v1/user', null, token);
-      if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
-        socket.emit('chat error', 'Oturum geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.');
-        return;
-      }
-
-      const userId = userRes.data.id;
-      const profileRes = await supabaseRequest(
-        'GET',
-        `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username`,
-        null,
-        token
-      );
-
-      const username =
-        (Array.isArray(profileRes.data) && profileRes.data[0] && profileRes.data[0].username) ||
-        (userRes.data.user_metadata && userRes.data.user_metadata.username) ||
-        (userRes.data.email ? userRes.data.email.split('@')[0] : 'Kullanıcı');
-
-      const insertRes = await supabaseRequest(
-        'POST',
-        '/rest/v1/messages',
-        {
-          user_id: userId,
-          username,
-          text
-        },
-        token
-      );
-
-      if (insertRes.status >= 400) {
-        socket.emit('chat error', 'Mesaj veritabanına kaydedilemedi.');
-        return;
-      }
-
-      const savedMessage =
-        Array.isArray(insertRes.data) && insertRes.data[0]
-          ? insertRes.data[0]
-          : { user_id: userId, username, text, created_at: new Date().toISOString() };
-
-      io.emit('chat message', savedMessage);
-    } catch (err) {
-      socket.emit('chat error', 'Mesaj gönderilirken hata oluştu.');
-    }
-  });
-});
-
-server.listen(PORT, () => {
-  console.log(`Sunucu ${PORT} portunda çalışıyor.`);
-});
 app.get('/', (req, res) => {
   res.type('html').send(`<!DOCTYPE html>
 <html lang="tr">
@@ -317,6 +172,7 @@ app.get('/', (req, res) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canlı TV & Sohbet</title>
   <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
     .box { max-width: 900px; margin: 0 auto 16px; background: #1e1e1e; padding: 14px; border-radius: 8px; }
@@ -340,7 +196,10 @@ app.get('/', (req, res) => {
   <div class="box">
     <h3>Canlı TV Kanalları</h3>
     <select id="channelSelect" onchange="playChannel()"></select>
-    <div style="margin-top:10px;"><video id="videoPlayer" controls autoplay style="width:100%;max-height:360px;background:#000;"></video></div>
+    <div style="margin-top:10px;">
+      <video id="videoPlayer" controls autoplay playsinline style="width:100%;max-height:360px;background:#000;"></video>
+      <iframe id="ytPlayer" style="width:100%;height:360px;display:none;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
     <div id="streamInfo" style="margin-top:6px;font-size:13px;color:#bbb;"></div>
   </div>
 
@@ -355,6 +214,27 @@ app.get('/', (req, res) => {
     const socket = io();
     let token = localStorage.getItem('sb_token') || '';
     let currentUser = JSON.parse(localStorage.getItem('sb_user') || 'null');
+    let hlsInstance = null;
+
+    function extractYouTubeEmbedUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.replace('/', '').trim();
+          return id ? 'https://www.youtube.com/embed/' + id + '?autoplay=1' : null;
+        }
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.startsWith('/embed/')) {
+            return rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'autoplay=1';
+          }
+          const v = u.searchParams.get('v');
+          if (v) {
+            return 'https://www.youtube.com/embed/' + v + '?autoplay=1';
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
 
     function updateAuthUI() {
       const el = document.getElementById('status');
@@ -383,66 +263,4 @@ app.get('/', (req, res) => {
       const password = document.getElementById('password').value;
       const r = await fetch('/api/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const d = await r.json();
-      if (!r.ok) return alert(d.error || 'Giriş başarısız');
-      token = d.access_token;
-      currentUser = d.user;
-      localStorage.setItem('sb_token', token);
-      localStorage.setItem('sb_user', JSON.stringify(currentUser));
-      updateAuthUI();
-    }
-
-    async function loadChannels() {
-      const r = await fetch('/api/channels');
-      const list = await r.json();
-      const sel = document.getElementById('channelSelect');
-      sel.innerHTML = '';
-      list.forEach((ch) => {
-        const opt = document.createElement('option');
-        opt.value = ch.url;
-        opt.textContent = ch.name + ' (' + ch.category + ')';
-        sel.appendChild(opt);
-      });
-      playChannel();
-    }
-
-    function playChannel() {
-      const sel = document.getElementById('channelSelect');
-      const url = sel.value;
-      const video = document.getElementById('videoPlayer');
-      video.src = url;
-      document.getElementById('streamInfo').textContent = 'Yayın bağlantısı: ' + url;
-    }
-
-    function appendMessage(m) {
-      const div = document.createElement('div');
-      div.className = 'msg';
-      div.textContent = (m.username || 'Kullanıcı') + ': ' + (m.text || '');
-      document.getElementById('messages').appendChild(div);
-      document.getElementById('messages').scrollTop = 999999;
-    }
-
-    function sendMessage() {
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      socket.emit('chat message', { text, token });
-      inp.value = '';
-    }
-
-    socket.on('chat history', (rows) => {
-      document.getElementById('messages').innerHTML = '';
-      (rows || []).forEach(appendMessage);
-    });
-    socket.on('chat message', appendMessage);
-    socket.on('chat error', (msg) => alert(msg));
-
-    updateAuthUI();
-    loadChannels();
-  </script>
-</body>
-</html>`);
-});
+        headers: {
