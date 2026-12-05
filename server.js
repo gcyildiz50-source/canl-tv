@@ -31,6 +31,8 @@ const CHANNELS = [
   { name: "TRT EBA İlkokul", category: "Canlı TV", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
   { name: "TRT EBA Ortaokul", category: "Canlı TV", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
   { name: "TRT EBA Lise", category: "Canlı TV", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
+  { name: "Show TV", category: "Ulusal TV", url: "https://mn-nl.mncdn.com/blutv_showtv/smil:show_sd.smil/playlist.m3u8" },
+  
   { name: "Euronews English", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=pykpO5kGJ98" },
   { name: "DW News", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=pqabxBKzB6M" },
   { name: "France 24 English", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=Ap-UM1O9Ryg" },
