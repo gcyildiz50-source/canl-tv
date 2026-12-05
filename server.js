@@ -283,3 +283,140 @@ io.on('connection', async (socket) => {
 server.listen(PORT, () => {
   console.log(`Sunucu ${PORT} portunda çalışıyor.`);
 });
+app.get('/', (req, res) => {
+  res.type('html').send(`<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canlı TV & Sohbet</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+    .box { max-width: 900px; margin: 0 auto 16px; background: #1e1e1e; padding: 14px; border-radius: 8px; }
+    input, button, select { padding: 8px; margin: 4px 0; border-radius: 4px; border: 1px solid #444; }
+    button { cursor: pointer; background: #2563eb; color: #fff; border: none; }
+    #messages { height: 220px; overflow-y: auto; background: #141414; padding: 10px; border-radius: 6px; margin-bottom: 8px; }
+    .msg { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="box" id="authBox">
+    <h3>Giriş / Kayıt</h3>
+    <div id="status">Giriş yapılmadı.</div>
+    <input id="regUsername" placeholder="Kullanıcı adı (kayıt için)" />
+    <input id="email" type="email" placeholder="E-posta" />
+    <input id="password" type="password" placeholder="Şifre" />
+    <button onclick="registerUser()">Kayıt Ol</button>
+    <button onclick="loginUser()">Giriş Yap</button>
+  </div>
+
+  <div class="box">
+    <h3>Canlı TV Kanalları</h3>
+    <select id="channelSelect" onchange="playChannel()"></select>
+    <div style="margin-top:10px;"><video id="videoPlayer" controls autoplay style="width:100%;max-height:360px;background:#000;"></video></div>
+    <div id="streamInfo" style="margin-top:6px;font-size:13px;color:#bbb;"></div>
+  </div>
+
+  <div class="box">
+    <h3>Sohbet</h3>
+    <div id="messages"></div>
+    <input id="chatInput" placeholder="Mesaj yaz..." style="width:75%;" />
+    <button onclick="sendMessage()">Gönder</button>
+  </div>
+
+  <script>
+    const socket = io();
+    let token = localStorage.getItem('sb_token') || '';
+    let currentUser = JSON.parse(localStorage.getItem('sb_user') || 'null');
+
+    function updateAuthUI() {
+      const el = document.getElementById('status');
+      if (currentUser && token) {
+        el.textContent = 'Giriş yapıldı: ' + currentUser.username + ' (' + currentUser.email + ')';
+      } else {
+        el.textContent = 'Giriş yapılmadı (mesaj göndermek için giriş yapın).';
+      }
+    }
+
+    async function registerUser() {
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const r = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+      const d = await r.json();
+      alert(d.error || d.message);
+    }
+
+    async function loginUser() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error || 'Giriş başarısız');
+      token = d.access_token;
+      currentUser = d.user;
+      localStorage.setItem('sb_token', token);
+      localStorage.setItem('sb_user', JSON.stringify(currentUser));
+      updateAuthUI();
+    }
+
+    async function loadChannels() {
+      const r = await fetch('/api/channels');
+      const list = await r.json();
+      const sel = document.getElementById('channelSelect');
+      sel.innerHTML = '';
+      list.forEach((ch) => {
+        const opt = document.createElement('option');
+        opt.value = ch.url;
+        opt.textContent = ch.name + ' (' + ch.category + ')';
+        sel.appendChild(opt);
+      });
+      playChannel();
+    }
+
+    function playChannel() {
+      const sel = document.getElementById('channelSelect');
+      const url = sel.value;
+      const video = document.getElementById('videoPlayer');
+      video.src = url;
+      document.getElementById('streamInfo').textContent = 'Yayın bağlantısı: ' + url;
+    }
+
+    function appendMessage(m) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.textContent = (m.username || 'Kullanıcı') + ': ' + (m.text || '');
+      document.getElementById('messages').appendChild(div);
+      document.getElementById('messages').scrollTop = 999999;
+    }
+
+    function sendMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      socket.emit('chat message', { text, token });
+      inp.value = '';
+    }
+
+    socket.on('chat history', (rows) => {
+      document.getElementById('messages').innerHTML = '';
+      (rows || []).forEach(appendMessage);
+    });
+    socket.on('chat message', appendMessage);
+    socket.on('chat error', (msg) => alert(msg));
+
+    updateAuthUI();
+    loadChannels();
+  </script>
+</body>
+</html>`);
+});
