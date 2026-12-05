@@ -31,8 +31,11 @@ const CHANNELS = [
   { name: "TRT EBA İlkokul", category: "Canlı TV", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
   { name: "TRT EBA Ortaokul", category: "Canlı TV", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
   { name: "TRT EBA Lise", category: "Canlı TV", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
+  { name: "Euronews English", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=pykpO5kGJ98" },
+  { name: "DW News", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=pqabxBKzB6M" },
+  { name: "France 24 English", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=Ap-UM1O9Ryg" },
+  { name: "Al Jazeera English", category: "Yabancı TV", url: "https://www.youtube.com/watch?v=gCNeDWCI0vo" },
   { name: "Film Detective (Canlı Sinema)", category: "Canlı TV", url: "https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8" },
-
   { name: "Kanal D", category: "Ulusal TV", url: "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3" },
   { name: "TV8", category: "Ulusal TV", url: "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3" },
   { name: "Beyaz TV", category: "Ulusal TV", url: "https://beyaztv.daioncdn.net/beyaztv/beyaztv.m3u8?app=fcd5c66b-da9d-44ba-a410-4f34805c397d&ce=3" },
