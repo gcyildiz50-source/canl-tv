@@ -41,7 +41,7 @@ const CHANNELS = [
   { name: "Beyaz TV", category: "Ulusal TV", url: "https://beyaztv.daioncdn.net/beyaztv/beyaztv.m3u8?app=fcd5c66b-da9d-44ba-a410-4f34805c397d&ce=3" },
   { name: "Kanal 7", category: "Ulusal TV", url: "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8" },
   { name: "360 TV", category: "Ulusal TV", url: "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8" },
-
+  { name: "Show TV", category: "Ulusal TV", url: "https://mn-nl.mncdn.com/blutv_showtv/smil:show_sd.smil/playlist.m3u8" },
   { name: "Haber Global Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=CxNezmwLPAQ" },
   { name: "NTV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=XEJM4Hcgd3M" },
   { name: "CNN Türk Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=6N8_r2uwLEc" },
