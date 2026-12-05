@@ -1,307 +1,58 @@
+const express = require('express');
+const https = require('https');
 const http = require('http');
+const { URL } = require('url');
 
+const app = express();
 const PORT = process.env.PORT || 3000;
 
-const initialChannels = [
-  { name: "TRT 1", cat: "Ulusal TV", url: "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT 2", cat: "Ulusal TV", url: "https://tv-trt2.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Haber", cat: "Ulusal TV", url: "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Spor", cat: "Ulusal TV", url: "https://tv-trtspor1.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Spor 2", cat: "Ulusal TV", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Belgesel", cat: "Ulusal TV", url: "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Müzik", cat: "Ulusal TV", url: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Çocuk", cat: "Ulusal TV", url: "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Türk", cat: "Ulusal TV", url: "https://tv-trtturk.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Avaz", cat: "Ulusal TV", url: "https://tv-trtavaz.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Kurdî", cat: "Ulusal TV", url: "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Arabi", cat: "Ulusal TV", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT World", cat: "Ulusal TV", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA İlkokul", cat: "Ulusal TV", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA Ortaokul", cat: "Ulusal TV", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA Lise", cat: "Ulusal TV", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
-  { name: "Yabancı Filmler (Türkçe Dublaj)", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/playlist?list=PLru_XWdOhpO3ilU6E6j3JAMnXfQK0JApW" },
-  { name: "Sicilyalılar Çetesi (Türkçe Dublaj)", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/watch?v=SXMRBa5rDt0" },
-  { name: "Hollywood Ücretsiz Tam Filmler", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/playlist?list=PLBap45Nxxxu7t4xQVbVDVZPZ9BJcl6Xx5" },
-  { name: "En Sevilen Kore Dizileri (Türkçe Dublaj)", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/playlist?list=PLFP8TVsMYhnzLJakHIJp0zWQng59gkyal" },
-  { name: "Türkçe Dublaj Kore Dizileri Kuşağı", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/playlist?list=PL0Ib0Ry4Gn03PIabp6AbdmOyB0jm7b7xM" },
-  { name: "N Kuşağı Yabancı Diziler (Tam Bölüm)", cat: "Yabancı Film & Dizi", url: "https://www.youtube.com/playlist?list=PL7lBl5XlcPqfgyXIu_UPyy9-rU1aXtU-I" },
-  { name: "Film Detective Canlı Sinema", cat: "Yabancı Film & Dizi", url: "https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8" },
-  { name: "TRT Dizi Arşivi", cat: "Yerli Dizi Arşivi", url: "https://www.youtube.com/playlist?list=PL5L511234567890" },
-  { name: "Al Jazeera English", cat: "Yabancı Haber", url: "https://live-hls-web-aje.getaj.net/AJE/index.m3u8" },
-  { name: "DW News English", cat: "Yabancı Haber", url: "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8" },
-  { name: "France 24 English", cat: "Yabancı Haber", url: "https://amg00106-france24-france24-samsunguk-qvpp8.amagi.tv/playlist/amg00106-france24-france24-samsunguk/playlist.m3u8" }
-];
+app.get('/proxy', (req, res) => {
+  const targetUrl = req.query.url;
+  if (!targetUrl) return res.status(400).send('URL gerekli');
 
-const htmlTemplate = `<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Canlı TV & Sinema Merkezi</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    header { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    header h1 { font-size: 1.2rem; color: #38bdf8; }
-    .status-badge { background: #334155; color: #94a3b8; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; }
-    .main-container { display: flex; flex: 1; overflow: hidden; }
-    .sidebar { width: 340px; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
-    .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .cat-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 8px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
-    .cat-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: bold; }
-    .cat-btn.full-width { grid-column: span 2; }
-    #searchInput { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.9rem; }
-    .channel-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
-    .channel-item { background: #0f172a; border: 1px solid #334155; padding: 10px 12px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; }
-    .channel-item:hover { border-color: #38bdf8; }
-    .channel-item.active { background: #0369a1; border-color: #38bdf8; }
-    .channel-name { font-size: 0.9rem; font-weight: 500; }
-    .channel-tag { font-size: 0.7rem; background: #1e293b; color: #38bdf8; padding: 2px 6px; border-radius: 4px; border: 1px solid #334155; }
-    .add-panel { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 6px; }
-    .add-panel input, .add-panel select { padding: 7px 10px; border-radius: 5px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.8rem; }
-    .btn-row { display: flex; gap: 6px; }
-    .btn-add { flex: 1; background: #10b981; color: #fff; border: none; padding: 8px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-    .btn-m3u { flex: 1; background: #3b82f6; color: #fff; border: none; padding: 8px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-    .player-area { flex: 1; display: flex; flex-direction: column; background: #020617; }
-    .video-wrapper { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: #000; }
-    video, iframe { width: 100%; height: 100%; border: none; }
-    .hidden { display: none !important; }
-    .now-playing { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; }
-    .now-title { font-size: 1rem; font-weight: bold; color: #f8fafc; }
-    @media (max-width: 768px) {
-      .main-container { flex-direction: column-reverse; }
-      .sidebar { width: 100%; height: 55%; border-right: none; border-top: 1px solid #334155; }
-      .player-area { height: 45%; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Canlı TV & Sinema Merkezi</h1>
-    <span class="status-badge" id="statusBadge">Hazır</span>
-  </header>
-  <div class="main-container">
-    <aside class="sidebar">
-      <div class="categories">
-        <button class="cat-btn active" data-cat="Tümü">Tümü</button>
-        <button class="cat-btn" data-cat="Ulusal TV">Ulusal TV</button>
-        <button class="cat-btn" data-cat="Yabancı Film & Dizi">Yabancı Film & Dizi</button>
-        <button class="cat-btn" data-cat="Yerli Dizi Arşivi">Yerli Dizi Arşivi</button>
-        <button class="cat-btn full-width" data-cat="Yabancı Haber">Yabancı Haber</button>
-      </div>
-      <input type="text" id="searchInput" placeholder="Kanal, dizi veya film ara...">
-      <div class="channel-list" id="channelList"></div>
-      <div class="add-panel">
-        <input type="text" id="newName" placeholder="Kanal / Dizi / Film Adı">
-        <select id="newCat">
-          <option value="Ulusal TV">Ulusal TV</option>
-          <option value="Yabancı Film & Dizi">Yabancı Film & Dizi</option>
-          <option value="Yerli Dizi Arşivi">Yerli Dizi Arşivi</option>
-          <option value="Yabancı Haber">Yabancı Haber</option>
-        </select>
-        <input type="text" id="newUrl" placeholder="M3U8 veya YouTube Video/Playlist Linki">
-        <div class="btn-row">
-          <button class="btn-add" id="addBtn">+ Tek Ekle</button>
-          <button class="btn-m3u" id="m3uBtn">M3U Dosya Yükle</button>
-          <input type="file" id="m3uFile" accept=".m3u,.m3u8,.txt" class="hidden">
-        </div>
-      </div>
-    </aside>
-    <main class="player-area">
-      <div class="video-wrapper">
-        <video id="hlsPlayer" controls autoplay playsinline></video>
-        <iframe id="ytPlayer" class="hidden" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-      </div>
-      <div class="now-playing">
-        <span class="now-title" id="nowTitle">Kanal Seçiniz</span>
-        <span class="status-badge" id="nowCat">Kategori</span>
-      </div>
-    </main>
-  </div>
+  try {
+    const parsedUrl = new URL(targetUrl);
+    const client = parsedUrl.protocol === 'https:' ? https : http;
 
-  <script>
-    const DEFAULT_CHANNELS = __CHANNELS_JSON__;
-    let channels = [];
-    let currentCat = "Tümü";
-    let activeUrl = "";
-    let hlsInstance = null;
-
-    function loadChannels() {
-      try {
-        const saved = localStorage.getItem("tv_custom_channels_v2");
-        const custom = saved ? JSON.parse(saved) : [];
-        channels = DEFAULT_CHANNELS.concat(custom);
-      } catch (e) {
-        channels = DEFAULT_CHANNELS.slice();
+    const options = {
+      hostname: parsedUrl.hostname,
+      port: parsedUrl.port,
+      path: parsedUrl.pathname + parsedUrl.search,
+      method: 'GET',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Referer': parsedUrl.origin + '/',
+        'Origin': parsedUrl.origin
       }
-    }
+    };
 
-    function saveCustomChannel(ch) {
-      try {
-        const saved = localStorage.getItem("tv_custom_channels_v2");
-        const custom = saved ? JSON.parse(saved) : [];
-        custom.push(ch);
-        localStorage.setItem("tv_custom_channels_v2", JSON.stringify(custom));
-      } catch (e) {}
-    }
-
-    function renderList() {
-      const listEl = document.getElementById("channelList");
-      const query = document.getElementById("searchInput").value.toLowerCase().trim();
-      listEl.innerHTML = "";
-
-      const filtered = channels.filter(function(ch) {
-        const matchCat = currentCat === "Tümü" || ch.cat === currentCat;
-        const matchQuery = ch.name.toLowerCase().includes(query);
-        return matchCat && matchQuery;
-      });
-
-      filtered.forEach(function(ch) {
-        const item = document.createElement("div");
-        item.className = "channel-item" + (ch.url === activeUrl ? " active" : "");
-
-        const nameSpan = document.createElement("span");
-        nameSpan.className = "channel-name";
-        nameSpan.textContent = ch.name;
-
-        const tagSpan = document.createElement("span");
-        tagSpan.className = "channel-tag";
-        tagSpan.textContent = ch.cat;
-
-        item.appendChild(nameSpan);
-        item.appendChild(tagSpan);
-
-        item.onclick = function() { playChannel(ch); };
-        listEl.appendChild(item);
-      });
-    }
-
-    function getYouTubeEmbed(url) {
-      if (url.includes("list=")) {
-        const match = url.match(/[?&]list=([^&]+)/);
-        if (match) return "https://www.youtube.com/embed/videoseries?list=" + match[1] + "&autoplay=1";
+    const proxyReq = client.request(options, (proxyRes) => {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      if (proxyRes.headers['content-type']) {
+        res.setHeader('Content-Type', proxyRes.headers['content-type']);
       }
-      const vidMatch = url.match(/(?:v=|youtu\.be\/|embed\/)([^?&]+)/);
-      if (vidMatch) return "https://www.youtube.com/embed/" + vidMatch[1] + "?autoplay=1";
-      return null;
-    }
-
-    function playChannel(ch) {
-      activeUrl = ch.url;
-      document.getElementById("nowTitle").textContent = ch.name;
-      document.getElementById("nowCat").textContent = ch.cat;
-      const status = document.getElementById("statusBadge");
-      const videoEl = document.getElementById("hlsPlayer");
-      const ytEl = document.getElementById("ytPlayer");
-
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-
-      const ytEmbed = getYouTubeEmbed(ch.url);
-      if (ytEmbed) {
-        videoEl.pause();
-        videoEl.classList.add("hidden");
-        ytEl.classList.remove("hidden");
-        ytEl.src = ytEmbed;
-        status.textContent = "YouTube Akışı Aktif";
-      } else {
-        ytEl.src = "";
-        ytEl.classList.add("hidden");
-        videoEl.classList.remove("hidden");
-        status.textContent = "Canlı Yayın Bağlanıyor...";
-
-        if (typeof Hls !== "undefined" && Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(ch.url);
-          hlsInstance.attachMedia(videoEl);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
-            videoEl.play().catch(function() {});
-            status.textContent = "Canlı Yayın Aktif";
-          });
-          hlsInstance.on(Hls.Events.ERROR, function(event, data) {
-            if (data.fatal) status.textContent = "Yayın Hatası / Bölge Engeli";
-          });
-        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-          videoEl.src = ch.url;
-          videoEl.play().catch(function() {});
-          status.textContent = "Canlı Yayın Aktif";
-        }
-      }
-      renderList();
-    }
-
-    document.querySelectorAll(".cat-btn").forEach(function(btn) {
-      btn.onclick = function() {
-        document.querySelectorAll(".cat-btn").forEach(function(b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        currentCat = btn.getAttribute("data-cat");
-        renderList();
-      };
+      res.writeHead(proxyRes.statusCode || 200);
+      proxyRes.pipe(res);
     });
 
-    document.getElementById("searchInput").oninput = renderList;
+    proxyReq.on('error', () => {
+      res.status(500).send('Yayın bağlantısı kurulamadı');
+    });
 
-    document.getElementById("addBtn").onclick = function() {
-      const name = document.getElementById("newName").value.trim();
-      const cat = document.getElementById("newCat").value;
-      const url = document.getElementById("newUrl").value.trim();
-      if (!name || !url) return;
-      const newCh = { name: name, cat: cat, url: url };
-      channels.push(newCh);
-      saveCustomChannel(newCh);
-      document.getElementById("newName").value = "";
-      document.getElementById("newUrl").value = "";
-      renderList();
-    };
-
-    document.getElementById("m3uBtn").onclick = function() {
-      document.getElementById("m3uFile").click();
-    };
-
-    document.getElementById("m3uFile").onchange = function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const lines = evt.target.result.split(/\r?\n/);
-        const cat = document.getElementById("newCat").value;
-        let currentTitle = "";
-        let addedCount = 0;
-
-        lines.forEach(function(line) {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("#EXTINF:")) {
-            const parts = trimmed.split(",");
-            currentTitle = parts[parts.length - 1].trim() || "İsimsiz Kanal";
-          } else if (trimmed.startsWith("http")) {
-            const ch = { name: currentTitle || "M3U Kanalı", cat: cat, url: trimmed };
-            channels.push(ch);
-            saveCustomChannel(ch);
-            currentTitle = "";
-            addedCount++;
-          }
-        });
-        renderList();
-        document.getElementById("statusBadge").textContent = addedCount + " Kanal Eklendi";
-      };
-      reader.readAsText(file);
-    };
-
-    loadChannels();
-    renderList();
-  </script>
-</body>
-</html>`;
-
-const server = http.createServer((req, res) => {
-  const finalHtml = htmlTemplate.replace("__CHANNELS_JSON__", JSON.stringify(initialChannels));
-  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(finalHtml);
+    proxyReq.end();
+  } catch (e) {
+    res.status(400).send('Geçersiz URL');
+  }
 });
 
-server.listen(PORT, () => {
-  console.log("Server running on port " + PORT);
+const pageHtml = "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Canlı TV, Yabancı Sinema & 7/24 Dizi</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/hls.js@latest\"></script>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }\n    body { background-color: #0f1014; color: #ffffff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }\n    header { background-color: #16181f; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262933; }\n    header h1 { font-size: 18px; color: #e50914; }\n    .search-box input { background: #222530; border: 1px solid #333745; color: #fff; padding: 8px 12px; border-radius: 6px; width: 220px; outline: none; }\n    .main-container { display: flex; flex: 1; overflow: hidden; }\n    .sidebar { width: 345px; background-color: #14161c; border-right: 1px solid #262933; display: flex; flex-direction: column; }\n    .categories { display: flex; gap: 6px; padding: 10px; overflow-x: auto; border-bottom: 1px solid #262933; }\n    .cat-btn { background: #222530; border: none; color: #bbb; padding: 6px 11px; border-radius: 15px; cursor: pointer; font-size: 12px; white-space: nowrap; }\n    .cat-btn.active { background: #e50914; color: #fff; font-weight: 600; }\n    .channel-list { flex: 1; overflow-y: auto; padding: 10px; }\n    .channel-item { padding: 10px 12px; margin-bottom: 6px; background: #1c1f28; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }\n    .channel-item:hover { background: #282c38; }\n    .channel-item.active { background: #e50914; color: #fff; }\n    .channel-right { display: flex; align-items: center; gap: 6px; }\n    .channel-badge { font-size: 10px; background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; }\n    .del-btn { background: rgba(0,0,0,0.45); border: none; color: #ff8080; padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 11px; }\n    .player-area { flex: 1; display: flex; flex-direction: column; background: #000; position: relative; }\n    iframe, video { width: 100%; height: 100%; border: none; background: #000; }\n    .hidden { display: none !important; }\n    .add-panel { padding: 10px; background: #16181f; border-top: 1px solid #262933; display: flex; flex-direction: column; gap: 7px; }\n    .add-row { display: flex; gap: 6px; }\n    .add-panel input, .add-panel select { background: #222530; border: 1px solid #333745; color: #fff; padding: 8px; border-radius: 5px; font-size: 12px; width: 100%; outline: none; }\n    .btn-group { display: flex; gap: 6px; }\n    .add-panel button { background: #e50914; color: #fff; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; font-size: 12px; }\n    .m3u-btn { background: #2a2e3b !important; }\n    .status-bar { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fff; padding: 5px 10px; border-radius: 5px; font-size: 12px; z-index: 10; pointer-events: none; }\n    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 100; }\n    .modal-box { background: #181b23; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #333745; }\n    .modal-box textarea { width: 100%; height: 180px; background: #0f1014; color: #fff; border: 1px solid #333745; border-radius: 6px; padding: 10px; font-size: 12px; }\n    @media (max-width: 768px) {\n      .main-container { flex-direction: column-reverse; }\n      .sidebar { width: 100%; height: 55%; }\n      .player-area { height: 45%; }\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>CANLI TV, YABANCI SİNEMA & 7/24 DİZİ</h1>\n    <div class=\"search-box\">\n      <input type=\"text\" id=\"searchInput\" placeholder=\"Kanal, film veya dizi ara...\">\n    </div>\n  </header>\n\n  <div class=\"main-container\">\n    <div class=\"sidebar\">\n      <div class=\"categories\" id=\"categoryBar\">\n        <button class=\"cat-btn active\" data-cat=\"Tümü\">Tümü</button>\n        <button class=\"cat-btn\" data-cat=\"Yabancı Film & Dizi\">Yabancı Film & Dizi</button>\n        <button class=\"cat-btn\" data-cat=\"Yabancı TV\">Yabancı TV</button>\n        <button class=\"cat-btn\" data-cat=\"Ulusal\">Ulusal</button>\n        <button class=\"cat-btn\" data-cat=\"Yerli Dizi\">Yerli Dizi</button>\n        <button class=\"cat-btn\" data-cat=\"Haber\">Haber</button>\n        <button class=\"cat-btn\" data-cat=\"Spor\">Spor</button>\n        <button class=\"cat-btn\" data-cat=\"Çocuk\">Çocuk</button>\n        <button class=\"cat-btn\" data-cat=\"Belgesel\">Belgesel</button>\n      </div>\n      <div class=\"channel-list\" id=\"channelList\"></div>\n      <div class=\"add-panel\">\n        <div class=\"add-row\">\n          <input type=\"text\" id=\"newName\" placeholder=\"Kanal / Dizi / Film Adı\">\n          <select id=\"newCat\">\n            <option value=\"Yabancı Film & Dizi\">Yabancı Film & Dizi</option>\n            <option value=\"Yabancı TV\">Yabancı TV</option>\n            <option value=\"Yerli Dizi\">Yerli Dizi</option>\n            <option value=\"Ulusal\">Ulusal</option>\n            <option value=\"Haber\">Haber</option>\n            <option value=\"Spor\">Spor</option>\n          </select>\n        </div>\n        <input type=\"text\" id=\"newUrl\" placeholder=\"YouTube veya .m3u8 Linki Yapıştır\">\n        <div class=\"btn-group\">\n          <button id=\"addSingleBtn\">+ Tek Ekle</button>\n          <button id=\"openM3uBtn\" class=\"m3u-btn\">Toplu M3U</button>\n        </div>\n      </div>\n    </div>\n    <div class=\"player-area\">\n      <div class=\"status-bar\" id=\"statusBar\">Hazır</div>\n      <video id=\"hlsPlayer\" controls autoplay playsinline></video>\n      <iframe id=\"ytPlayer\" class=\"hidden\" allow=\"autoplay; encrypted-media; fullscreen\" allowfullscreen></iframe>\n    </div>\n  </div>\n\n  <div class=\"modal hidden\" id=\"m3uModal\">\n    <div class=\"modal-box\">\n      <h3>Toplu M3U Listesi Yapıştır</h3>\n      <textarea id=\"m3uText\" placeholder=\"#EXTM3U&#10;#EXTINF:-1,Kanal Adi&#10;https://...m3u8\"></textarea>\n      <div class=\"btn-group\">\n        <button id=\"importM3uBtn\">Listeyi Kalıcı Olarak Ekle</button>\n        <button id=\"closeM3uBtn\" class=\"m3u-btn\">Kapat</button>\n      </div>\n    </div>\n  </div>\n\n  <script>\n    const builtInChannels = [{\"name\": \"Yabancı Filmler (Türkçe Dublaj)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLru_XWdOhpO3ilU6E6j3JAMnXfQK0JApW\"}, {\"name\": \"Türkçe Dublaj Sinema Kuşağı\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLgUIbaQXNcQmlgIMEl5gjD01Mx4k1azVE\"}, {\"name\": \"Türkçe Dublaj Aksiyon & Western\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLnzRIR0NNPiiFVUNfP_IK6NdmpOssNcqr\"}, {\"name\": \"Sicilyalılar Çetesi (Türkçe Dublaj)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/SXMRBa5rDt0\"}, {\"name\": \"Hollywood Free Movies (Aksiyon)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLBap45Nxxxu7t4xQVbVDVZPZ9BJcl6Xx5\"}, {\"name\": \"Samuel Goldwyn Sinema Kuşağı\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PL1AZ-q6ka95RDDZ18Xu3HEsVjfCDO8QMo\"}, {\"name\": \"Maverick Full Length Movies\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLDySQNnzfMCqoBxquMEhCOi0GUEB1RbCf\"}, {\"name\": \"Bigtime Free Movies (Bilim Kurgu)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLm9l7EEbJuhwJOPPsCA3HKyRyMwwEjc1t\"}, {\"name\": \"Lifetime Drama & Gerilim Filmleri\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/videoseries?list=PLvAOsBfvt4jC27qeDezcwMvxCxuCdQpZN\"}, {\"name\": \"DMAX Türkiye (Yabancı Dizi & Belgesel)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/dmax/dmax.m3u8\"}, {\"name\": \"TLC Türkiye (Yabancı Program & Dizi)\", \"category\": \"Yabancı Film & Dizi\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/tlc/tlc.m3u8\"}, {\"name\": \"BBC News\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8\"}, {\"name\": \"Al Jazeera English\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://live-hls-web-aje.getaj.net/AJE/index.m3u8\"}, {\"name\": \"France 24 English\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://amg00106-france24-france24-samsunguk-qvpp8.amagi.tv/playlist/amg00106-france24-france24-samsunguk/playlist.m3u8\"}, {\"name\": \"DW English\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8\"}, {\"name\": \"Sky News\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://skynewsstream-lh.akamaihd.net/i/skynews_1@500877/master.m3u8\"}, {\"name\": \"TRT World\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://tv-trtworld.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"NHK World Japan\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8\"}, {\"name\": \"Red Bull TV\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8\"}, {\"name\": \"Fashion TV Global\", \"category\": \"Yabancı TV\", \"type\": \"m3u8\", \"url\": \"https://fashiontv-fashiontv-1-eu.rakuten.wurl.tv/playlist.m3u8\"}, {\"name\": \"TRT 1\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trt1.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"ATV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8\"}, {\"name\": \"Show TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8\"}, {\"name\": \"Kanal D\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3\"}, {\"name\": \"Star TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/startv/startv_720p.m3u8\"}, {\"name\": \"TV8\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv8-live.daioncdn.net/tv8/tv8_720p.m3u8\"}, {\"name\": \"Kanal 7\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8\"}, {\"name\": \"Beyaz TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8\"}, {\"name\": \"360 TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://turkmedya-live.ercdn.net/tv360/tv360.m3u8\"}, {\"name\": \"A2 TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8\"}, {\"name\": \"TRT 2\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trt2.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"Kiraz Mevsimi (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/zVMWX2TAHJE\"}, {\"name\": \"Yeşil Deniz (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/DKbXb7x38_Y\"}, {\"name\": \"Kardeş Payı (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/eYeu4VUkhYc\"}, {\"name\": \"Erkenci Kuş (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/OZ_YM_w-jWQ\"}, {\"name\": \"7 Numara (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/rS5dHYQsSxs\"}, {\"name\": \"Taşacak Bu Deniz (7/24)\", \"category\": \"Yerli Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/MVjIaSmOs3g\"}, {\"name\": \"TRT Haber\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://tv-trthaber.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"A Haber\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8\"}, {\"name\": \"Habertürk\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8\"}, {\"name\": \"Halk TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://halktv-live.daioncdn.net/halktv/halktv.m3u8\"}, {\"name\": \"24 TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://turkmedya-live.ercdn.net/tv24/tv24.m3u8\"}, {\"name\": \"Bengütürk TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://tv.ensonhaber.com/benguturk/benguturk.m3u8\"}, {\"name\": \"TRT Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"TRT Spor Yıldız\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"A Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8\"}, {\"name\": \"HT Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web\"}, {\"name\": \"TRT Çocuk\", \"category\": \"Çocuk\", \"type\": \"m3u8\", \"url\": \"https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"Baby TV\", \"category\": \"Çocuk\", \"type\": \"m3u8\", \"url\": \"https://saran-live.ercdn.net/babytv/index.m3u8\"}, {\"name\": \"TRT Belgesel\", \"category\": \"Belgesel\", \"type\": \"m3u8\", \"url\": \"https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"TRT Müzik\", \"category\": \"Müzik\", \"type\": \"m3u8\", \"url\": \"https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"Kral Pop TV\", \"category\": \"Müzik\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/kralpoptv/kralpoptv_720p.m3u8\"}];\n    let savedChannels = [];\n    try {\n      const v6 = JSON.parse(localStorage.getItem('myPermanentChannels_v6') || '[]');\n      const v5 = JSON.parse(localStorage.getItem('myPermanentChannels_v5') || '[]');\n      const v4 = JSON.parse(localStorage.getItem('myPermanentChannels_v4') || '[]');\n      const v3 = JSON.parse(localStorage.getItem('myPermanentChannels_v3') || '[]');\n      const merged = [...v6, ...v5, ...v4, ...v3];\n      const seen = new Set();\n      savedChannels = merged.filter(item => {\n        if (!item || !item.url || seen.has(item.url)) return false;\n        seen.add(item.url);\n        return true;\n      });\n      localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n    } catch (e) {\n      savedChannels = [];\n    }\n\n    let allChannels = [...builtInChannels, ...savedChannels];\n    let currentCategory = 'Tümü';\n    let activeUrl = builtInChannels[0].url;\n    let hlsInstance = null;\n\n    function cleanUrl(raw) {\n      return raw.trim().split('#')[0];\n    }\n\n    function detectTypeAndFormat(rawUrl) {\n      const url = cleanUrl(rawUrl);\n      if (url.includes('.m3u8') || url.includes('tv.php')) {\n        return { type: 'm3u8', url: url };\n      }\n      if (url.includes('/embed/')) return { type: 'youtube', url: url };\n      if (url.includes('list=')) {\n        const listId = url.split('list=')[1].split('&')[0];\n        return { type: 'youtube', url: 'https://www.youtube.com/embed/videoseries?list=' + listId };\n      }\n      let videoId = '';\n      if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];\n      else if (url.includes('youtube.com/live/')) videoId = url.split('youtube.com/live/')[1].split('?')[0];\n      else if (url.includes('v=')) videoId = url.split('v=')[1].split('&')[0];\n      return videoId\n        ? { type: 'youtube', url: 'https://www.youtube.com/embed/' + videoId }\n        : { type: 'youtube', url: url };\n    }\n\n    function playStream(ch) {\n      activeUrl = ch.url;\n      const videoEl = document.getElementById('hlsPlayer');\n      const ytEl = document.getElementById('ytPlayer');\n      const statusBar = document.getElementById('statusBar');\n      statusBar.textContent = 'Yükleniyor: ' + ch.name;\n\n      if (hlsInstance) {\n        hlsInstance.destroy();\n        hlsInstance = null;\n      }\n\n      if (ch.type === 'm3u8' || ch.url.includes('.m3u8')) {\n        ytEl.src = '';\n        ytEl.classList.add('hidden');\n        videoEl.classList.remove('hidden');\n\n        const loadHlsUrl = (streamUrl, triedProxy) => {\n          if (Hls.isSupported()) {\n            if (hlsInstance) hlsInstance.destroy();\n            hlsInstance = new Hls();\n            hlsInstance.loadSource(streamUrl);\n            hlsInstance.attachMedia(videoEl);\n            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {\n              statusBar.textContent = 'Canlı: ' + ch.name;\n              videoEl.play().catch(() => {});\n            });\n            hlsInstance.on(Hls.Events.ERROR, function (event, data) {\n              if (data.fatal && !triedProxy) {\n                statusBar.textContent = 'Alternatif bağlantı deneniyor: ' + ch.name;\n                loadHlsUrl('/proxy?url=' + encodeURIComponent(ch.url), true);\n              } else if (data.fatal) {\n                statusBar.textContent = 'Yayın şu an kapalı: ' + ch.name;\n              }\n            });\n          } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {\n            videoEl.src = streamUrl;\n            statusBar.textContent = 'Canlı: ' + ch.name;\n            videoEl.play().catch(() => {});\n          }\n        };\n\n        loadHlsUrl(ch.url, false);\n      } else {\n        videoEl.pause();\n        videoEl.src = '';\n        videoEl.classList.add('hidden');\n        ytEl.classList.remove('hidden');\n        statusBar.textContent = 'Sinema / Dizi: ' + ch.name;\n        ytEl.src = ch.url + (ch.url.includes('?') ? '&autoplay=1' : '?autoplay=1');\n      }\n      renderChannels();\n    }\n\n    function renderChannels() {\n      const list = document.getElementById('channelList');\n      const query = document.getElementById('searchInput').value.toLowerCase();\n      list.innerHTML = '';\n\n      allChannels.forEach((ch) => {\n        const matchCat = currentCategory === 'Tümü' || ch.category === currentCategory;\n        const matchSearch = ch.name.toLowerCase().includes(query);\n        if (matchCat && matchSearch) {\n          const div = document.createElement('div');\n          div.className = 'channel-item' + (ch.url === activeUrl ? ' active' : '');\n\n          const titleSpan = document.createElement('span');\n          titleSpan.textContent = ch.name;\n\n          const rightDiv = document.createElement('div');\n          rightDiv.className = 'channel-right';\n\n          const badge = document.createElement('span');\n          badge.className = 'channel-badge';\n          badge.textContent = ch.category;\n          rightDiv.appendChild(badge);\n\n          if (ch.isCustom) {\n            const delBtn = document.createElement('button');\n            delBtn.className = 'del-btn';\n            delBtn.textContent = 'Sil';\n            delBtn.addEventListener('click', (e) => {\n              e.stopPropagation();\n              savedChannels = savedChannels.filter(item => item.url !== ch.url);\n              localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n              allChannels = [...builtInChannels, ...savedChannels];\n              renderChannels();\n            });\n            rightDiv.appendChild(delBtn);\n          }\n\n          div.appendChild(titleSpan);\n          div.appendChild(rightDiv);\n          div.addEventListener('click', () => playStream(ch));\n          list.appendChild(div);\n        }\n      });\n    }\n\n    document.getElementById('searchInput').addEventListener('input', renderChannels);\n\n    document.querySelectorAll('.cat-btn').forEach(btn => {\n      btn.addEventListener('click', () => {\n        currentCategory = btn.getAttribute('data-cat');\n        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));\n        btn.classList.add('active');\n        renderChannels();\n      });\n    });\n\n    document.getElementById('addSingleBtn').addEventListener('click', () => {\n      const name = document.getElementById('newName').value.trim();\n      const cat = document.getElementById('newCat').value;\n      const rawUrl = document.getElementById('newUrl').value.trim();\n      if (!name || !rawUrl) return alert('Lütfen isim ve link girin.');\n      const parsed = detectTypeAndFormat(rawUrl);\n      const newObj = { name, category: cat, type: parsed.type, url: parsed.url, isCustom: true };\n      savedChannels.push(newObj);\n      localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n      allChannels = [...builtInChannels, ...savedChannels];\n      document.getElementById('newName').value = '';\n      document.getElementById('newUrl').value = '';\n      playStream(newObj);\n    });\n\n    document.getElementById('openM3uBtn').addEventListener('click', () => {\n      document.getElementById('m3uModal').classList.remove('hidden');\n    });\n\n    document.getElementById('closeM3uBtn').addEventListener('click', () => {\n      document.getElementById('m3uModal').classList.add('hidden');\n    });\n\n    document.getElementById('importM3uBtn').addEventListener('click', () => {\n      const text = document.getElementById('m3uText').value;\n      const lines = text.split(/\\r?\\n/);\n      let pendingName = '';\n      let addedCount = 0;\n\n      lines.forEach(line => {\n        const l = line.trim();\n        if (l.startsWith('#EXTINF:')) {\n          const commaIdx = l.lastIndexOf(',');\n          pendingName = commaIdx !== -1 ? l.substring(commaIdx + 1).trim() : 'Kanal';\n        } else if (l.startsWith('http')) {\n          const parsed = detectTypeAndFormat(l);\n          const chName = pendingName || ('Kanal ' + (savedChannels.length + 1));\n          savedChannels.push({ name: chName, category: 'Yabancı Film & Dizi', type: parsed.type, url: parsed.url, isCustom: true });\n          pendingName = '';\n          addedCount++;\n        }\n      });\n\n      if (addedCount > 0) {\n        localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n        allChannels = [...builtInChannels, ...savedChannels];\n        renderChannels();\n        document.getElementById('m3uText').value = '';\n        document.getElementById('m3uModal').classList.add('hidden');\n        alert(addedCount + ' kanal kalıcı olarak eklendi.');\n      } else {\n        alert('Geçerli bir M3U linki bulunamadı.');\n      }\n    });\n\n    playStream(builtInChannels[0]);\n  </script>\n</body>\n</html>";
+
+app.get('/', (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(pageHtml);
+});
+
+app.listen(PORT, () => {
+  console.log('Sunucu ' + PORT + ' portunda çalışıyor.');
 });
