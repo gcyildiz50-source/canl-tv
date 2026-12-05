@@ -37,10 +37,8 @@ const CHANNELS = [
   { name: "Habertürk TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=RNVNlJSUFoE" },
   { name: "DMAX Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PLq5A3W0n4dM6g5sL4-N4eW1z8H5y3k2Q1" },
   { name: "TLC Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PL4fGSI1pDJn5k2Q1x8H5y3L4-N4eW1z8" },
-
-  { name: "Türkçe Dublaj Yabancı Dizi Kuşağı", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLIFPpzbPRwIM" },
-  { name: "Türkçe Dublaj Kore Dizileri (K-Drama)", category: "Diziler", url: "https://www.youtube.com/playlist?list=PL0Ib0Ry4Gn03PIabp6AbdmOyB0jm7b7xM" },
-  { name: "En Sevilen Kore Dizileri", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLFP8TVsMYhnzLJakHIJp0zWQng59gkyal" },
+  { name: "TÜRK SİNEMASI", category: "Diziler", url: "https://www.youtube.com/watch?v=GQ6t0cq2n2c" },
+  { name: "Baht Oyunu", category: "Diziler", url: "https://www.youtube.com/watch?v=T29g4Xbi5P4" },
   { name: "N Kuşağı Yabancı Diziler", category: "Diziler", url: "https://www.youtube.com/playlist?list=PL7lBl5XlcPqfgyXIu_UPyy9-rU1aXtU-I" },
   { name: "Yabancı Filmler (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLru_XWdOhpO3ilU6E6j3JAMnXfQK0JApW" },
   { name: "Sicilyalılar Çetesi (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/watch?v=SXMRBa5rDt0" }
