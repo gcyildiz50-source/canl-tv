@@ -1,51 +1,483 @@
-const express = require('express');
-const https = require('https');
-const http = require('http');
-const { URL } = require('url');
+const express = require('express'), http = require('http'), path = require('path'), fs = require('fs'), crypto = require('crypto');
+const bcrypt = require('bcryptjs'), { WebSocketServer } = require('ws'), nodemailer = require('nodemailer');
+
+const PORT = process.env.PORT || 3000, SITE = process.env.SITE_URL || `http://localhost:${PORT}`;
+const DB_PATH = path.join(__dirname, 'data.json');
+
+// Saf JSON tabanli veritabani (C++ derlemesi gerektirmez)
+function loadDB() {
+  try {
+    if (fs.existsSync(DB_PATH)) {
+      return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+    }
+  } catch (e) {}
+  return { users: [], sessions: {}, favs: {}, views: {}, sent: {}, nextUid: 1 };
+}
+
+let db = loadDB();
+function saveDB() {
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+}
+
+const CHANNELS = [
+  { id: "trt1", n: "TRT 1", c: "ulusal", y: "UC3X2_321_0wJ0u2oK_37G8w", t: "20:00" },
+  { id: "atv", n: "ATV", c: "ulusal", u: "https://www.atv.com.tr/canli-yayin", t: "20:00" },
+  { id: "kanald", n: "Kanal D", c: "ulusal", u: "https://www.kanald.com.tr/canli-yayin", t: "20:00" },
+  { id: "showtv", n: "Show TV", c: "ulusal", u: "https://www.showtv.com.tr/canli-yayin", t: "20:00" },
+  { id: "startv", n: "Star TV", c: "ulusal", u: "https://www.startv.com.tr/canli-yayin", t: "20:00" },
+  { id: "nowtv", n: "NOW", c: "ulusal", u: "https://www.nowtv.com.tr/canli-yayin", t: "20:00" },
+  { id: "tv8", n: "TV8", c: "ulusal", u: "https://www.tv8.com.tr/canli-yayin", t: "20:00" },
+  { id: "tv85", n: "TV8,5", c: "ulusal", u: "https://www.tv8bucuk.com/tv8-5-canli-yayin", t: "20:00" },
+  { id: "kanal7", n: "Kanal 7", c: "ulusal", u: "https://www.kanal7.com/canli-izle", t: "19:00" },
+  { id: "beyaztv", n: "Beyaz TV", c: "ulusal", u: "https://www.beyaztv.com.tr/canli-yayin/", t: "21:00" },
+  { id: "360tv", n: "360 TV", c: "ulusal", u: "https://www.tv360.com.tr/canli-yayin", t: "20:00" },
+  { id: "trt2", n: "TRT 2", c: "ulusal", u: "https://www.trt2.com.tr/canli-yayin", t: "21:30" },
+  { id: "trthaber", n: "TRT Haber", c: "haber", y: "UCbg0-zG8y2h1h_G1fC45_2A", t: "19:00" },
+  { id: "cnnturk", n: "CNN Türk", c: "haber", y: "UCV6zcRug6Hqp1UX_FdyUeBg", t: "21:00" },
+  { id: "ntv", n: "NTV", c: "haber", y: "UC8P4S-60pE-zN-b61G-G9Ew", t: "20:00" },
+  { id: "haberturk", n: "Habertürk", c: "haber", u: "https://www.haberturk.com/canliyayin", t: "21:00" },
+  { id: "ahaber", n: "A Haber", c: "haber", u: "https://www.ahaber.com.tr/video/canli-yayin", t: "20:00" },
+  { id: "haberglobal", n: "Haber Global", c: "haber", y: "UCtc-a9ZUIg0_5HpsPxEO7Qg", t: "20:30" },
+  { id: "szctv", n: "Sözcü TV", c: "haber", y: "UCOulx_rep5O4i9y6AyDqVvw", t: "20:00" },
+  { id: "halktv", n: "Halk TV", c: "haber", y: "UCf_ResXZzE-o18zACUEmyvQ", t: "21:00" },
+  { id: "tv100", n: "TV100", c: "haber", u: "https://www.tv100.com/canli-yayin", t: "21:00" },
+  { id: "24tv", n: "24 TV", c: "haber", u: "https://www.yirmidort.tv/canli-yayin/", t: "20:00" },
+  { id: "tgrthaber", n: "TGRT Haber", c: "haber", u: "https://www.tgrthaber.com/canli-yayin", t: "20:00" },
+  { id: "bloomberght", n: "Bloomberg HT", c: "haber", u: "https://www.bloomberght.com/tv", t: "18:00" },
+  { id: "trtspor", n: "TRT Spor", c: "spor", y: "UCn9e_S2K4g7fX2h6J7j_8wA", t: "20:00" },
+  { id: "trtspor2", n: "TRT Spor Yıldız", c: "spor", u: "https://www.trtspor.com.tr/canli-yayin-izle/trt-spor-yildiz", t: "20:00" },
+  { id: "aspor", n: "A Spor", c: "spor", y: "UCJElRTCNEmLemgirqvsW63Q", t: "22:00" },
+  { id: "htspor", n: "HT Spor", c: "spor", u: "https://www.htspor.com/canli-yayin", t: "21:00" },
+  { id: "trtcocuk", n: "TRT Çocuk", c: "cocuk", y: "UC-1_gE2_6P9J1i7y6L-7h7w", t: "18:00" },
+  { id: "trtbelgesel", n: "TRT Belgesel", c: "cocuk", u: "https://www.trtbelgesel.com.tr/canli-yayin", t: "21:00" },
+  { id: "minikacocuk", n: "Minika Çocuk", c: "cocuk", u: "https://www.minikacocuk.com.tr/webtv/canli-yayin", t: "17:00" },
+  { id: "minikago", n: "Minika GO", c: "cocuk", u: "https://www.minikago.com.tr/webtv/canli-yayin", t: "17:00" },
+  { id: "leylailemecnun", n: "Leyla ile Mecnun (Eski Dizi)", c: "eski", pl: "PLw212e8_u3x3_u3x3_u3x3", t: "21:00" },
+  { id: "behzatc", n: "Behzat Ç. (Eski Dizi)", c: "eski", t: "22:00" }
+];
+
+const items = () => CHANNELS;
+const ids = () => new Set(items().map(i => i.id));
+const cookie = r => Object.fromEntries((r.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(a => a[0] && a[1]));
+
+const userOf = r => {
+  const t = cookie(r).t;
+  const uid = t && db.sessions[t];
+  if (!uid) return null;
+  const u = db.users.find(x => x.id === uid);
+  return u ? { id: u.id, username: u.username, email: u.email } : null;
+};
+
+const start = (res, uid) => {
+  const t = crypto.randomBytes(24).toString('hex');
+  db.sessions[t] = uid;
+  saveDB();
+  res.setHeader('Set-Cookie', `t=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`);
+};
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+app.use(express.json());
 
-app.get('/proxy', (req, res) => {
-  const targetUrl = req.query.url;
-  if (!targetUrl) return res.status(400).send('URL gerekli');
-  try {
-    const parsedUrl = new URL(targetUrl);
-    const client = parsedUrl.protocol === 'https:' ? https : http;
-    const options = {
-      hostname: parsedUrl.hostname,
-      port: parsedUrl.port,
-      path: parsedUrl.pathname + parsedUrl.search,
-      method: 'GET',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Referer': parsedUrl.origin + '/',
-        'Origin': parsedUrl.origin
-      }
-    };
-    const proxyReq = client.request(options, (proxyRes) => {
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-      if (proxyRes.headers['content-type']) {
-        res.setHeader('Content-Type', proxyRes.headers['content-type']);
-      }
-      res.writeHead(proxyRes.statusCode || 200);
-      proxyRes.pipe(res);
-    });
-    proxyReq.on('error', () => res.status(500).send('Yayın bağlantısı kurulamadı'));
-    proxyReq.end();
-  } catch (e) {
-    res.status(400).send('Geçersiz URL');
+const need = (req, res, next) => {
+  req.user = userOf(req);
+  req.user ? next() : res.status(401).json({ error: 'Önce giriş yapın.' });
+};
+
+app.post('/api/register', (req, res) => {
+  const { username, email, password } = req.body || {};
+  if (!/^[\w.-]{3,20}$/.test(username || '')) return res.status(400).json({ error: 'Kullanıcı adı 3-20 karakter (harf, rakam, . _ -).' });
+  if (!/^\S+@\S+\.\S+$/.test(email || '')) return res.status(400).json({ error: 'Geçerli bir e-posta girin.' });
+  if ((password || '').length < 6) return res.status(400).json({ error: 'Şifre en az 6 karakter olmalı.' });
+  if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(409).json({ error: 'Bu kullanıcı adı alınmış.' });
   }
+  const uid = db.nextUid++;
+  db.users.push({ id: uid, username, email, hash: bcrypt.hashSync(password, 10) });
+  saveDB();
+  start(res, uid);
+  res.json({ me: { username } });
 });
 
-const pageHtml = "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Canlı TV & 7/24 Dizi</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/hls.js@latest\"></script>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }\n    body { background-color: #0f1014; color: #ffffff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }\n    header { background-color: #16181f; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262933; }\n    header h1 { font-size: 19px; color: #e50914; }\n    .search-box input { background: #222530; border: 1px solid #333745; color: #fff; padding: 8px 12px; border-radius: 6px; width: 220px; outline: none; }\n    .main-container { display: flex; flex: 1; overflow: hidden; }\n    .sidebar { width: 340px; background-color: #14161c; border-right: 1px solid #262933; display: flex; flex-direction: column; }\n    .categories { display: flex; gap: 6px; padding: 10px; overflow-x: auto; border-bottom: 1px solid #262933; }\n    .cat-btn { background: #222530; border: none; color: #bbb; padding: 6px 11px; border-radius: 15px; cursor: pointer; font-size: 12px; white-space: nowrap; }\n    .cat-btn.active { background: #e50914; color: #fff; font-weight: 600; }\n    .channel-list { flex: 1; overflow-y: auto; padding: 10px; }\n    .channel-item { padding: 10px 12px; margin-bottom: 6px; background: #1c1f28; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }\n    .channel-item:hover { background: #282c38; }\n    .channel-item.active { background: #e50914; color: #fff; }\n    .channel-right { display: flex; align-items: center; gap: 6px; }\n    .channel-badge { font-size: 11px; background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; }\n    .del-btn { background: rgba(0,0,0,0.45); border: none; color: #ff8080; padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 11px; }\n    .player-area { flex: 1; display: flex; flex-direction: column; background: #000; position: relative; }\n    iframe, video { width: 100%; height: 100%; border: none; background: #000; }\n    .hidden { display: none !important; }\n    .add-panel { padding: 10px; background: #16181f; border-top: 1px solid #262933; display: flex; flex-direction: column; gap: 7px; }\n    .add-panel input, .add-panel textarea { background: #222530; border: 1px solid #333745; color: #fff; padding: 8px; border-radius: 5px; font-size: 13px; width: 100%; }\n    .btn-row { display: flex; gap: 6px; }\n    .add-panel button { flex: 1; background: #e50914; color: #fff; border: none; padding: 9px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; }\n    .add-panel button.secondary { background: #2c303d; }\n    .status-bar { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fff; padding: 5px 10px; border-radius: 5px; font-size: 12px; z-index: 10; pointer-events: none; }\n    @media (max-width: 768px) {\n      .main-container { flex-direction: column-reverse; }\n      .sidebar { width: 100%; height: 55%; }\n      .player-area { height: 45%; }\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>CANLI TV & 7/24 DİZİ</h1>\n    <div class=\"search-box\">\n      <input type=\"text\" id=\"searchInput\" placeholder=\"Kanal veya dizi ara...\">\n    </div>\n  </header>\n\n  <div class=\"main-container\">\n    <div class=\"sidebar\">\n      <div class=\"categories\" id=\"catContainer\">\n        <button class=\"cat-btn active\" data-cat=\"Tümü\">Tümü</button>\n        <button class=\"cat-btn\" data-cat=\"Ulusal\">Ulusal</button>\n        <button class=\"cat-btn\" data-cat=\"Dizi\">Diziler</button>\n        <button class=\"cat-btn\" data-cat=\"Haber\">Haber</button>\n        <button class=\"cat-btn\" data-cat=\"Spor\">Spor</button>\n        <button class=\"cat-btn\" data-cat=\"Çocuk\">Çocuk</button>\n      </div>\n      <div class=\"channel-list\" id=\"channelList\"></div>\n      <div class=\"add-panel\">\n        <div id=\"singleForm\">\n          <input type=\"text\" id=\"newName\" placeholder=\"Tek Kanal Adı\" style=\"margin-bottom:6px;\">\n          <input type=\"text\" id=\"newUrl\" placeholder=\"YouTube veya .m3u8 Linki\">\n        </div>\n        <div id=\"bulkForm\" class=\"hidden\">\n          <textarea id=\"bulkM3uText\" rows=\"3\" placeholder=\"#EXTINF:-1,Kanal Adı&#10;https://...m3u8\"></textarea>\n        </div>\n        <div class=\"btn-row\">\n          <button id=\"btnAddSingle\">+ Tek Ekle</button>\n          <button id=\"btnToggleBulk\" class=\"secondary\">Toplu M3U</button>\n          <button id=\"btnSaveBulk\" class=\"hidden\">Listeyi Kaydet</button>\n        </div>\n      </div>\n    </div>\n    <div class=\"player-area\">\n      <div class=\"status-bar\" id=\"statusBar\">Hazır</div>\n      <video id=\"hlsPlayer\" controls autoplay playsinline></video>\n      <iframe id=\"ytPlayer\" class=\"hidden\" allow=\"autoplay; encrypted-media; fullscreen\" allowfullscreen></iframe>\n    </div>\n  </div>\n\n  <script>\n    window.addEventListener('DOMContentLoaded', function() {\n      const builtInChannels = [{\"name\": \"TRT 1\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trt1.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"ATV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8\"}, {\"name\": \"Show TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8\"}, {\"name\": \"Kanal D\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3\"}, {\"name\": \"Star TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/startv/startv_720p.m3u8\"}, {\"name\": \"TV8\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv8-live.daioncdn.net/tv8/tv8_720p.m3u8\"}, {\"name\": \"Kanal 7\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8\"}, {\"name\": \"Beyaz TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8\"}, {\"name\": \"360 TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://turkmedya-live.ercdn.net/tv360/tv360.m3u8\"}, {\"name\": \"A2 TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8\"}, {\"name\": \"TRT 2\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trt2.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"TRT Haber\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://tv-trthaber.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"A Haber\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8\"}, {\"name\": \"Habertürk\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://ciner-live.daioncdn.net/haberturktv/haberturktv.m3u8\"}, {\"name\": \"Halk TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://halktv-live.daioncdn.net/halktv/halktv.m3u8\"}, {\"name\": \"24 TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://turkmedya-live.ercdn.net/tv24/tv24.m3u8\"}, {\"name\": \"Bengütürk TV\", \"category\": \"Haber\", \"type\": \"m3u8\", \"url\": \"https://tv.ensonhaber.com/benguturk/benguturk.m3u8\"}, {\"name\": \"TRT Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"TRT Spor Yıldız\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"A Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8\"}, {\"name\": \"HT Spor\", \"category\": \"Spor\", \"type\": \"m3u8\", \"url\": \"https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web\"}, {\"name\": \"TRT Çocuk\", \"category\": \"Çocuk\", \"type\": \"m3u8\", \"url\": \"https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"Baby TV\", \"category\": \"Çocuk\", \"type\": \"m3u8\", \"url\": \"https://saran-live.ercdn.net/babytv/index.m3u8\"}, {\"name\": \"TRT Belgesel\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"TRT Müzik\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8\"}, {\"name\": \"Kral Pop TV\", \"category\": \"Ulusal\", \"type\": \"m3u8\", \"url\": \"https://dogus-live.daioncdn.net/kralpoptv/kralpoptv_720p.m3u8\"}, {\"name\": \"Kiraz Mevsimi (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/zVMWX2TAHJE\"}, {\"name\": \"Yeşil Deniz (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/DKbXb7x38_Y\"}, {\"name\": \"Kardeş Payı (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/eYeu4VUkhYc\"}, {\"name\": \"Erkenci Kuş (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/OZ_YM_w-jWQ\"}, {\"name\": \"7 Numara (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/rS5dHYQsSxs\"}, {\"name\": \"Taşacak Bu Deniz (7/24)\", \"category\": \"Dizi\", \"type\": \"youtube\", \"url\": \"https://www.youtube.com/embed/MVjIaSmOs3g\"}];\n      let savedChannels = [];\n      try {\n        savedChannels = JSON.parse(localStorage.getItem('myPermanentChannels_v6') || '[]');\n      } catch (e) {\n        savedChannels = [];\n      }\n      let allChannels = builtInChannels.concat(savedChannels);\n      let currentCategory = 'Tümü';\n      let activeUrl = builtInChannels[0].url;\n      let hlsInstance = null;\n\n      function cleanUrl(raw) {\n        return raw.trim().replace(/#all$/i, '');\n      }\n\n      function detectTypeAndFormat(rawUrl) {\n        const url = cleanUrl(rawUrl);\n        if (url.indexOf('.m3u8') !== -1 || url.indexOf('.php') !== -1) {\n          return { type: 'm3u8', url: url };\n        }\n        if (url.indexOf('/embed/') !== -1) return { type: 'youtube', url: url };\n        let videoId = '';\n        if (url.indexOf('youtu.be/') !== -1) videoId = url.split('youtu.be/')[1].split('?')[0];\n        else if (url.indexOf('youtube.com/live/') !== -1) videoId = url.split('youtube.com/live/')[1].split('?')[0];\n        else if (url.indexOf('v=') !== -1) videoId = url.split('v=')[1].split('&')[0];\n        return videoId\n          ? { type: 'youtube', url: 'https://www.youtube.com/embed/' + videoId }\n          : { type: 'm3u8', url: url };\n      }\n\n      function playStream(ch) {\n        activeUrl = ch.url;\n        const videoEl = document.getElementById('hlsPlayer');\n        const ytEl = document.getElementById('ytPlayer');\n        const statusBar = document.getElementById('statusBar');\n        statusBar.textContent = 'Yükleniyor: ' + ch.name;\n\n        if (hlsInstance) {\n          hlsInstance.destroy();\n          hlsInstance = null;\n        }\n\n        if (ch.type === 'm3u8') {\n          ytEl.src = '';\n          ytEl.classList.add('hidden');\n          videoEl.classList.remove('hidden');\n\n          const loadHlsUrl = function(streamUrl, triedProxy) {\n            if (window.Hls && Hls.isSupported()) {\n              if (hlsInstance) hlsInstance.destroy();\n              hlsInstance = new Hls();\n              hlsInstance.loadSource(streamUrl);\n              hlsInstance.attachMedia(videoEl);\n              hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {\n                statusBar.textContent = 'Canlı: ' + ch.name;\n                videoEl.play().catch(function() {});\n              });\n              hlsInstance.on(Hls.Events.ERROR, function (event, data) {\n                if (data.fatal && !triedProxy) {\n                  statusBar.textContent = 'Alternatif bağlantı deneniyor: ' + ch.name;\n                  loadHlsUrl('/proxy?url=' + encodeURIComponent(ch.url), true);\n                } else if (data.fatal) {\n                  statusBar.textContent = 'Yayın şu an kapalı: ' + ch.name;\n                }\n              });\n            } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {\n              videoEl.src = streamUrl;\n              statusBar.textContent = 'Canlı: ' + ch.name;\n              videoEl.play().catch(function() {});\n            }\n          };\n\n          loadHlsUrl(ch.url, false);\n        } else {\n          videoEl.pause();\n          videoEl.src = '';\n          videoEl.classList.add('hidden');\n          ytEl.classList.remove('hidden');\n          statusBar.textContent = '7/24 Dizi: ' + ch.name;\n          ytEl.src = ch.url + (ch.url.indexOf('?') !== -1 ? '&autoplay=1' : '?autoplay=1');\n        }\n        renderChannels();\n      }\n\n      function renderChannels() {\n        const list = document.getElementById('channelList');\n        const query = document.getElementById('searchInput').value.toLowerCase();\n        list.innerHTML = '';\n\n        allChannels.forEach(function(ch) {\n          const matchCat = currentCategory === 'Tümü' || ch.category === currentCategory;\n          const matchSearch = ch.name.toLowerCase().indexOf(query) !== -1;\n          if (matchCat && matchSearch) {\n            const div = document.createElement('div');\n            div.className = 'channel-item' + (ch.url === activeUrl ? ' active' : '');\n\n            const titleSpan = document.createElement('span');\n            titleSpan.textContent = ch.name;\n\n            const rightDiv = document.createElement('div');\n            rightDiv.className = 'channel-right';\n\n            const badge = document.createElement('span');\n            badge.className = 'channel-badge';\n            badge.textContent = ch.category;\n            rightDiv.appendChild(badge);\n\n            if (ch.isCustom) {\n              const delBtn = document.createElement('button');\n              delBtn.className = 'del-btn';\n              delBtn.textContent = 'Sil';\n              delBtn.addEventListener('click', function(e) {\n                e.stopPropagation();\n                savedChannels = savedChannels.filter(function(item) { return item.url !== ch.url; });\n                localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n                allChannels = builtInChannels.concat(savedChannels);\n                renderChannels();\n              });\n              rightDiv.appendChild(delBtn);\n            }\n\n            div.appendChild(titleSpan);\n            div.appendChild(rightDiv);\n            div.addEventListener('click', function() { playStream(ch); });\n            list.appendChild(div);\n          }\n        });\n      }\n\n      document.getElementById('searchInput').addEventListener('keyup', renderChannels);\n\n      document.querySelectorAll('.cat-btn').forEach(function(btn) {\n        btn.addEventListener('click', function() {\n          currentCategory = btn.getAttribute('data-cat');\n          document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });\n          btn.classList.add('active');\n          renderChannels();\n        });\n      });\n\n      document.getElementById('btnAddSingle').addEventListener('click', function() {\n        const name = document.getElementById('newName').value.trim();\n        const rawUrl = document.getElementById('newUrl').value.trim();\n        if (!name || !rawUrl) return alert('Lütfen kanal adı ve link girin.');\n        const parsed = detectTypeAndFormat(rawUrl);\n        const newObj = { name: name, category: 'Dizi', type: parsed.type, url: parsed.url, isCustom: true };\n        savedChannels.push(newObj);\n        localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n        allChannels = builtInChannels.concat(savedChannels);\n        document.getElementById('newName').value = '';\n        document.getElementById('newUrl').value = '';\n        playStream(newObj);\n      });\n\n      document.getElementById('btnToggleBulk').addEventListener('click', function() {\n        const single = document.getElementById('singleForm');\n        const bulk = document.getElementById('bulkForm');\n        const btnAdd = document.getElementById('btnAddSingle');\n        const btnSave = document.getElementById('btnSaveBulk');\n        const btnTog = document.getElementById('btnToggleBulk');\n        const isBulkHidden = bulk.classList.contains('hidden');\n        if (isBulkHidden) {\n          single.classList.add('hidden');\n          btnAdd.classList.add('hidden');\n          bulk.classList.remove('hidden');\n          btnSave.classList.remove('hidden');\n          btnTog.textContent = 'Vazgeç';\n        } else {\n          bulk.classList.add('hidden');\n          btnSave.classList.add('hidden');\n          single.classList.remove('hidden');\n          btnAdd.classList.remove('hidden');\n          btnTog.textContent = 'Toplu M3U';\n        }\n      });\n\n      document.getElementById('btnSaveBulk').addEventListener('click', function() {\n        const text = document.getElementById('bulkM3uText').value;\n        const lines = text.split(/\\r?\\n/);\n        let currentName = '';\n        let addedCount = 0;\n\n        lines.forEach(function(line) {\n          const trimmed = line.trim();\n          if (trimmed.indexOf('#EXTINF') === 0) {\n            const parts = trimmed.split(',');\n            currentName = parts[parts.length - 1].trim() || 'Yeni Kanal';\n          } else if (trimmed.indexOf('http') === 0) {\n            const parsed = detectTypeAndFormat(trimmed);\n            savedChannels.push({\n              name: currentName || 'M3U Kanalı',\n              category: 'Ulusal',\n              type: parsed.type,\n              url: parsed.url,\n              isCustom: true\n            });\n            currentName = '';\n            addedCount++;\n          }\n        });\n\n        if (addedCount === 0) return alert('Geçerli M3U linki bulunamadı.');\n        localStorage.setItem('myPermanentChannels_v6', JSON.stringify(savedChannels));\n        allChannels = builtInChannels.concat(savedChannels);\n        document.getElementById('bulkM3uText').value = '';\n        document.getElementById('btnToggleBulk').click();\n        renderChannels();\n        alert(addedCount + ' kanal kalıcı olarak eklendi.');\n      });\n\n      renderChannels();\n      playStream(builtInChannels[0]);\n    });\n  </script>\n</body>\n</html>";
-
-app.get('/', (req, res) => {
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.send(pageHtml);
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const u = db.users.find(x => x.username === (username || ''));
+  if (!u || !bcrypt.compareSync(password || '', u.hash)) return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
+  start(res, u.id);
+  res.json({ me: { username: u.username } });
 });
 
-app.listen(PORT, () => {
-  console.log('Sunucu ' + PORT + ' portunda çalışıyor.');
+app.post('/api/logout', (req, res) => {
+  const t = cookie(req).t;
+  if (t && db.sessions[t]) {
+    delete db.sessions[t];
+    saveDB();
+  }
+  res.setHeader('Set-Cookie', 't=; Path=/; Max-Age=0');
+  res.json({});
 });
+
+app.get('/api/state', (req, res) => {
+  const u = userOf(req);
+  res.json({
+    me: u && { username: u.username },
+    views: db.views,
+    favs: u ? (db.favs[u.id] || []) : []
+  });
+});
+
+app.post('/api/view/:id', (req, res) => {
+  if (!ids().has(req.params.id)) return res.sendStatus(404);
+  db.views[req.params.id] = (db.views[req.params.id] || 0) + 1;
+  saveDB();
+  res.json({ n: db.views[req.params.id] });
+});
+
+app.post('/api/fav/:id', need, (req, res) => {
+  if (!ids().has(req.params.id)) return res.sendStatus(404);
+  const list = db.favs[req.user.id] || [];
+  const idx = list.indexOf(req.params.id);
+  let fav = false;
+  if (idx > -1) {
+    list.splice(idx, 1);
+  } else {
+    list.push(req.params.id);
+    fav = true;
+  }
+  db.favs[req.user.id] = list;
+  saveDB();
+  res.json({ fav });
+});
+
+app.get('/items.json', (req, res) => res.json(CHANNELS));
+
+const HTML_PAGE = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanlıTV - Yayın, Favoriler ve Canlı Sohbet</title>
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --primary: #e11d48; --text: #f8fafc; --muted: #94a3b8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.4rem; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .auth-box { display: flex; align-items: center; gap: 10px; }
+        button { padding: 8px 14px; border-radius: 6px; border: none; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+        button.sec { background: var(--border); }
+        button:hover { opacity: 0.9; }
+        .main { display: grid; grid-template-columns: 290px 1fr 320px; gap: 20px; padding: 20px; flex: 1; max-width: 1600px; margin: 0 auto; width: 100%; }
+        @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } }
+        .sidebar { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
+        .search { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: #fff; width: 100%; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+        .tab { padding: 5px 10px; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--muted); cursor: pointer; }
+        .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .ch-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg); border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+        .ch-item:hover, .ch-item.active { border-color: var(--primary); }
+        .ch-info { flex: 1; }
+        .ch-info small { color: var(--muted); font-size: 0.75rem; display: block; }
+        .fav-btn { background: none; font-size: 1.2rem; padding: 2px 6px; color: var(--muted); }
+        .fav-btn.active { color: #facc15; }
+        .player-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .video-box { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px; text-align: center; padding: 20px; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .chat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; height: 82vh; }
+        .chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding-right: 5px; }
+        .msg { background: var(--bg); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; word-break: break-word; }
+        .msg b { color: #fb7185; margin-right: 5px; }
+        .chat-form { display: flex; gap: 8px; }
+        input { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: #fff; width: 100%; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 50; }
+        .modal.open { display: flex; }
+        .modal-card { background: var(--panel); padding: 25px; border-radius: 10px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">📺 CanlıTV</div>
+    <div class="auth-box" id="authArea"></div>
+</header>
+<div class="main">
+    <div class="sidebar">
+        <input type="text" id="searchBox" class="search" placeholder="Kanal ara...">
+        <div class="tabs" id="catTabs">
+            <span class="tab active" data-c="all">Tümü</span>
+            <span class="tab" data-c="fav">★ Favoriler</span>
+            <span class="tab" data-c="ulusal">Ulusal</span>
+            <span class="tab" data-c="haber">Haber</span>
+            <span class="tab" data-c="spor">Spor</span>
+            <span class="tab" data-c="cocuk">Çocuk</span>
+            <span class="tab" data-c="eski">Eski Diziler</span>
+        </div>
+        <div id="channelList"></div>
+    </div>
+    <div class="player-wrap">
+        <div class="video-box" id="playerArea">
+            <p style="color:var(--muted)">İzlemek için soldan bir kanal veya dizi seçin.</p>
+        </div>
+        <div class="meta">
+            <div>
+                <h2 id="currentTitle">Kanal Seçilmedi</h2>
+                <small id="currentSub" style="color:var(--muted)"></small>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <span id="viewCount" style="color:var(--muted); font-size:0.9rem;">👁 0 izlenme</span>
+                <button id="mainFavBtn" class="sec" style="display:none;">☆ Favoriye Ekle</button>
+            </div>
+        </div>
+    </div>
+    <div class="chat-box">
+        <h3>💬 Oda Sohbeti</h3>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <form class="chat-form" id="chatForm">
+            <input type="text" id="chatInput" placeholder="Mesaj yaz (Giriş gerekli)..." maxlength="200">
+            <button type="submit">Gönder</button>
+        </form>
+    </div>
+</div>
+<div class="modal" id="authModal">
+    <div class="modal-card">
+        <h3 id="modalTitle">Giriş Yap</h3>
+        <input type="text" id="uName" placeholder="Kullanıcı adı (3-20 karakter)">
+        <input type="email" id="uEmail" placeholder="E-posta (Bildirimler için)" style="display:none;">
+        <input type="password" id="uPass" placeholder="Şifre (en az 6 karakter)">
+        <p id="authErr" style="color:#fb7185; font-size:0.85rem;"></p>
+        <button id="authSubmit">Devam Et</button>
+        <button class="sec" onclick="closeModal()">İptal</button>
+    </div>
+</div>
+<script>
+    let items = [], state = { me: null, views: {}, favs: [] }, activeItem = null, activeCat = 'all', ws = null, isRegister = false;
+
+    async function init() {
+        items = await (await fetch('/items.json')).json();
+        await refreshState();
+        if (items.length) selectItem(items[0]);
+    }
+
+    async function refreshState() {
+        state = await (await fetch('/api/state')).json();
+        renderAuth();
+        renderList();
+        updateFavButton();
+    }
+
+    function renderAuth() {
+        const area = document.getElementById('authArea');
+        if (state.me) {
+            area.innerHTML = '<span>👤 <b>' + state.me.username + '</b></span> <button class="sec" onclick="logout()">Çıkış</button>';
+        } else {
+            area.innerHTML = '<button class="sec" onclick="openModal(false)">Giriş Yap</button> <button onclick="openModal(true)">Kayıt Ol</button>';
+        }
+    }
+
+    function renderList() {
+        const list = document.getElementById('channelList');
+        const q = document.getElementById('searchBox').value.toLowerCase();
+        list.innerHTML = '';
+        items.filter(i => {
+            const matchCat = activeCat === 'all' ? true : activeCat === 'fav' ? state.favs.includes(i.id) : i.c === activeCat;
+            const matchQ = i.n.toLowerCase().includes(q);
+            return matchCat && matchQ;
+        }).forEach(i => {
+            const isFav = state.favs.includes(i.id);
+            const div = document.createElement('div');
+            div.className = 'ch-item ' + (activeItem && activeItem.id === i.id ? 'active' : '');
+            const info = document.createElement('div');
+            info.className = 'ch-info';
+            info.innerHTML = '<b>' + i.n + '</b><small>👁 ' + (state.views[i.id] || 0) + ' • Bildirim: ' + (i.t || '-') + '</small>';
+            info.onclick = () => selectItem(i);
+            const btn = document.createElement('button');
+            btn.className = 'fav-btn ' + (isFav ? 'active' : '');
+            btn.textContent = isFav ? '★' : '☆';
+            btn.onclick = (e) => { e.stopPropagation(); toggleFav(i.id); };
+            div.appendChild(info);
+            div.appendChild(btn);
+            list.appendChild(div);
+        });
+    }
+
+    async function selectItem(item) {
+        activeItem = item;
+        renderList();
+        document.getElementById('currentTitle').textContent = item.n;
+        document.getElementById('currentSub').textContent = 'Bildirim Saati: ' + (item.t || 'Belirtilmemiş') + ' (Favoriye eklerseniz yayında e-posta gelir)';
+        updateFavButton();
+
+        const vRes = await fetch('/api/view/' + item.id, { method: 'POST' });
+        if (vRes.ok) {
+            const data = await vRes.json();
+            state.views[item.id] = data.n;
+            document.getElementById('viewCount').textContent = '👁 ' + data.n + ' izlenme';
+            renderList();
+        }
+
+        const box = document.getElementById('playerArea');
+        if (item.c === 'eski') {
+            if (item.pl) {
+                box.innerHTML = '<iframe src="https://www.youtube.com/embed/videoseries?list=' + item.pl + '" allowfullscreen></iframe>';
+            } else {
+                const q = encodeURIComponent(item.n + ' full bölüm');
+                box.innerHTML = '<p>Bu eski dizi için doğrudan oynatma listesi eklenmemiş.</p><a href="https://www.youtube.com/results?search_query=' + q + '" target="_blank"><button>YouTube\'da Ara ↗</button></a>';
+            }
+        } else if (item.y && !item.u) {
+            box.innerHTML = '<iframe src="https://www.youtube.com/embed/live_stream?channel=' + item.y + '&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+        } else {
+            const url = item.u || ('https://www.youtube.com/channel/' + item.y + '/live');
+            box.innerHTML = '<p>Bu kanal yayıncı politikası gereği resmi web sitesi üzerinden izlenmektedir.</p><a href="' + url + '" target="_blank" rel="noopener"><button>Resmi Yayını Aç ↗</button></a>';
+        }
+
+        connectChat(item.id);
+    }
+
+    async function toggleFav(id) {
+        const res = await fetch('/api/fav/' + id, { method: 'POST' });
+        if (res.status === 401) return openModal(false);
+        await refreshState();
+    }
+
+    function updateFavButton() {
+        const btn = document.getElementById('mainFavBtn');
+        if (!activeItem) return;
+        btn.style.display = 'inline-block';
+        const isFav = state.favs.includes(activeItem.id);
+        btn.textContent = isFav ? '★ Favorilerde' : '☆ Favoriye Ekle';
+        btn.onclick = () => toggleFav(activeItem.id);
+    }
+
+    function connectChat(roomId) {
+        if (ws) ws.close();
+        const msgs = document.getElementById('chatMsgs');
+        msgs.innerHTML = '';
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        ws = new WebSocket(proto + '://' + location.host + '/chat?room=' + roomId);
+        ws.onmessage = e => {
+            const data = JSON.parse(e.data);
+            if (data.h) data.h.forEach(appendMsg);
+            else appendMsg(data);
+        };
+    }
+
+    function appendMsg(m) {
+        const msgs = document.getElementById('chatMsgs');
+        const div = document.createElement('div');
+        div.className = 'msg';
+        div.innerHTML = '<b>' + m.u + ':</b> ' + m.t.replace(/</g, '&lt;');
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    document.getElementById('chatForm').onsubmit = e => {
+        e.preventDefault();
+        if (!state.me) return openModal(false);
+        const inp = document.getElementById('chatInput');
+        if (inp.value.trim() && ws && ws.readyState === 1) {
+            ws.send(inp.value.trim());
+            inp.value = '';
+        }
+    };
+
+    document.getElementById('searchBox').oninput = renderList;
+    document.querySelectorAll('.tab').forEach(t => {
+        t.onclick = () => {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            activeCat = t.dataset.c;
+            renderList();
+        };
+    });
+
+    function openModal(reg) {
+        isRegister = reg;
+        document.getElementById('modalTitle').textContent = reg ? 'Kayıt Ol' : 'Giriş Yap';
+        document.getElementById('uEmail').style.display = reg ? 'block' : 'none';
+        document.getElementById('authErr').textContent = '';
+        document.getElementById('authModal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('authModal').classList.remove('open'); }
+
+    document.getElementById('authSubmit').onclick = async () => {
+        const body = {
+            username: document.getElementById('uName').value,
+            email: document.getElementById('uEmail').value,
+            password: document.getElementById('uPass').value
+        };
+        const res = await fetch(isRegister ? '/api/register' : '/api/login', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) document.getElementById('authErr').textContent = data.error;
+        else { closeModal(); refreshState(); }
+    };
+
+    async function logout() {
+        await fetch('/api/logout', { method: 'POST' });
+        refreshState();
+    }
+
+    init();
+</script>
+</body>
+</html>`;
+
+app.get('/', (req, res) => res.type('html').send(HTML_PAGE));
+
+const server = http.createServer(app), wss = new WebSocketServer({ server, path: '/chat' }), rooms = new Map(), hist = new Map();
+wss.on('connection', (ws, req) => {
+  const room = new URL(req.url, 'http://x').searchParams.get('room') || '';
+  if (!ids().has(room)) return ws.close();
+  const user = userOf(req);
+  if (!rooms.has(room)) rooms.set(room, new Set());
+  rooms.get(room).add(ws);
+  ws.send(JSON.stringify({ h: hist.get(room) || [] }));
+  ws.on('message', d => {
+    if (!user) return;
+    const t = String(d).trim().slice(0, 200);
+    if (!t) return;
+    const m = { u: user.username, t, at: Date.now() };
+    const h = hist.get(room) || [];
+    h.push(m);
+    hist.set(room, h.slice(-50));
+    rooms.get(room).forEach(c => c.readyState === 1 && c.send(JSON.stringify(m)));
+  });
+  ws.on('close', () => rooms.get(room).delete(ws));
+});
+
+const mailer = process.env.SMTP_HOST ? nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: +(process.env.SMTP_PORT || 587),
+  auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+}) : null;
+
+setInterval(() => {
+  const n = new Date(), p = x => String(x).padStart(2, '0'), hm = p(n.getHours()) + ':' + p(n.getMinutes()), day = n.toISOString().slice(0, 10);
+  items().filter(i => i.t === hm).forEach(i => {
+    db.users.forEach(async u => {
+      const userFavs = db.favs[u.id] || [];
+      if (!userFavs.includes(i.id)) return;
+      const sentKey = `${u.id}_${i.id}_${day}`;
+      if (db.sent[sentKey]) return;
+      db.sent[sentKey] = true;
+      saveDB();
+      const msg = {
+        from: process.env.MAIL_FROM || 'CanlıTV <noreply@localhost>',
+        to: u.email,
+        subject: `“${i.n}” yayına başladı!`,
+        text: `Merhaba ${u.username},
+
+Favorindeki “${i.n}” şimdi yayında.
+${SITE}
+`
+      };
+      try {
+        mailer ? await mailer.sendMail(msg) : console.log('[E-POSTA - SMTP ayarlı değil]', msg.to, msg.subject);
+      } catch (e) {
+        console.error('E-posta gönderilemedi:', e.message);
+      }
+    });
+  });
+}, 60000);
+
+server.listen(PORT, () => console.log('CanlıTV çalışıyor: ' + SITE));
