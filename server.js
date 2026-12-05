@@ -55,7 +55,12 @@ const CHANNELS = [
 function supabaseRequest(method, path, body, bearerToken) {
   return new Promise((resolve, reject) => {
     const baseUrl = new URL(SUPABASE_URL);
-    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`; const payload = body ? JSON.stringify(body) : null;  const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${bearerToken || SUPABASE_ANON_KEY}`,
+    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`;
+    const payload = body ? JSON.stringify(body) : null;
+
+    const headers = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${bearerToken || SUPABASE_ANON_KEY}`,
       'Content-Type': 'application/json',
       'Prefer': 'return=representation'
     };
@@ -113,7 +118,73 @@ app.post('/api/register', async (req, res) => {
 
     const existingProfile = await supabaseRequest(
       'GET',
-      `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id` ); if (Array.isArray(existingProfile.data) && existingProfile.data.length > 0) { return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' }); }  const authRes = await supabaseRequest('POST', '/auth/v1/signup', { email: cleanEmail, password, data: { username: cleanUsername } });  if (authRes.status >= 400) { return res.status(authRes.status).json({ error: (authRes.data && (authRes.data.msg \vert{}\vert{} authRes.data.error_description \vert{}\vert{} authRes.data.message)) \vert{}\vert{} 'Kayıt başarısız.' }); }  const user = authRes.data && authRes.data.user ? authRes.data.user : authRes.data; const accessToken = authRes.data && authRes.data.access_token ? authRes.data.access_token : null;  if (user && user.id && accessToken) { await supabaseRequest( 'POST', '/rest/v1/profiles', { id: user.id, username: cleanUsername, email: cleanEmail }, accessToken ); }  return res.status(200).json({ message: 'Kayıt oluşturuldu. E-posta adresinize gelen doğrulama bağlantısına tıklayın.', userId: user ? user.id : null }); } catch (err) { return res.status(500).json({ error: 'Sunucu hatası: ' + err.message }); } });  app.post('/api/login', async (req, res) => { try { const { email, password } = req.body \vert{}\vert{} {}; if (!email \vert{}\vert{} !password) { return res.status(400).json({ error: 'E-posta ve şifre gereklidir.' }); }  const loginRes = await supabaseRequest('POST', '/auth/v1/token?grant_type=password', { email: String(email).trim().toLowerCase(), password });  if (loginRes.status >= 400 \vert{}\vert{} !loginRes.data \vert{}\vert{} !loginRes.data.access_token) { return res.status(401).json({ error: (loginRes.data && (loginRes.data.error_description \vert{}\vert{} loginRes.data.msg \vert{}\vert{} loginRes.data.message)) \vert{}\vert{} 'Giriş başarısız. E-postanızı doğruladığınızdan emin olun.' }); }  const userId = loginRes.data.user.id; const accessToken = loginRes.data.access_token;  const profileRes = await supabaseRequest( 'GET', `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`,
+      `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id`
+    );
+    if (Array.isArray(existingProfile.data) && existingProfile.data.length > 0) {
+      return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+    }
+
+    const authRes = await supabaseRequest('POST', '/auth/v1/signup', {
+      email: cleanEmail,
+      password,
+      data: { username: cleanUsername }
+    });
+
+    if (authRes.status >= 400) {
+      return res.status(authRes.status).json({
+        error: (authRes.data && (authRes.data.msg || authRes.data.error_description || authRes.data.message)) || 'Kayıt başarısız.'
+      });
+    }
+
+    const user = authRes.data && authRes.data.user ? authRes.data.user : authRes.data;
+    const accessToken = authRes.data && authRes.data.access_token ? authRes.data.access_token : null;
+
+    if (user && user.id && accessToken) {
+      await supabaseRequest(
+        'POST',
+        '/rest/v1/profiles',
+        {
+          id: user.id,
+          username: cleanUsername,
+          email: cleanEmail
+        },
+        accessToken
+      );
+    }
+
+    return res.status(200).json({
+      message: 'Kayıt oluşturuldu. E-posta adresinize gelen doğrulama bağlantısına tıklayın.',
+      userId: user ? user.id : null
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Sunucu hatası: ' + err.message });
+  }
+});
+
+app.post('/api/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ error: 'E-posta ve şifre gereklidir.' });
+    }
+
+    const loginRes = await supabaseRequest('POST', '/auth/v1/token?grant_type=password', {
+      email: String(email).trim().toLowerCase(),
+      password
+    });
+
+    if (loginRes.status >= 400 || !loginRes.data || !loginRes.data.access_token) {
+      return res.status(401).json({
+        error: (loginRes.data && (loginRes.data.error_description || loginRes.data.msg || loginRes.data.message)) || 'Giriş başarısız. E-postanızı doğruladığınızdan emin olun.'
+      });
+    }
+
+    const userId = loginRes.data.user.id;
+    const accessToken = loginRes.data.access_token;
+
+    const profileRes = await supabaseRequest(
+      'GET',
+      `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`,
       null,
       accessToken
     );
@@ -263,4 +334,171 @@ app.get('/', (req, res) => {
       const password = document.getElementById('password').value;
       const r = await fetch('/api/login', {
         method: 'POST',
-        headers: {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error || 'Giriş başarısız');
+      token = d.access_token;
+      currentUser = d.user;
+      localStorage.setItem('sb_token', token);
+      localStorage.setItem('sb_user', JSON.stringify(currentUser));
+      updateAuthUI();
+    }
+
+    async function loadChannels() {
+      const r = await fetch('/api/channels');
+      const list = await r.json();
+      const sel = document.getElementById('channelSelect');
+      sel.innerHTML = '';
+      list.forEach((ch) => {
+        const opt = document.createElement('option');
+        opt.value = ch.url;
+        opt.textContent = ch.name + ' (' + ch.category + ')';
+        sel.appendChild(opt);
+      });
+      playChannel();
+    }
+
+    function playChannel() {
+      const sel = document.getElementById('channelSelect');
+      const url = sel.value;
+      const video = document.getElementById('videoPlayer');
+      const yt = document.getElementById('ytPlayer');
+      document.getElementById('streamInfo').textContent = 'Yayın bağlantısı: ' + url;
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const embedUrl = extractYouTubeEmbedUrl(url);
+      if (embedUrl) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.style.display = 'none';
+        yt.style.display = 'block';
+        yt.src = embedUrl;
+        return;
+      }
+
+      yt.src = '';
+      yt.style.display = 'none';
+      video.style.display = 'block';
+
+      if (url.includes('.m3u8') && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+          video.play().catch(function () {});
+        });
+      } else {
+        video.src = url;
+        video.play().catch(function () {});
+      }
+    }
+
+    function appendMessage(m) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.textContent = (m.username || 'Kullanıcı') + ': ' + (m.text || '');
+      document.getElementById('messages').appendChild(div);
+      document.getElementById('messages').scrollTop = 999999;
+    }
+
+    function sendMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      socket.emit('chat message', { text, token });
+      inp.value = '';
+    }
+
+    socket.on('chat history', (rows) => {
+      document.getElementById('messages').innerHTML = '';
+      (rows || []).forEach(appendMessage);
+    });
+    socket.on('chat message', appendMessage);
+    socket.on('chat error', (msg) => alert(msg));
+
+    updateAuthUI();
+    loadChannels();
+  </script>
+</body>
+</html>`);
+});
+
+io.on('connection', async (socket) => {
+  try {
+    const historyRes = await supabaseRequest(
+      'GET',
+      '/rest/v1/messages?select=id,user_id,username,text,created_at&order=created_at.asc&limit=100'
+    );
+    if (Array.isArray(historyRes.data)) {
+      socket.emit('chat history', historyRes.data);
+    }
+  } catch (_) {}
+
+  socket.on('chat message', async (payload) => {
+    try {
+      const text = payload && typeof payload.text === 'string' ? payload.text.trim() : '';
+      const token = payload && typeof payload.token === 'string' ? payload.token.trim() : '';
+
+      if (!text) return;
+      if (!token) {
+        socket.emit('chat error', 'Mesaj göndermek için giriş yapmalısınız.');
+        return;
+      }
+
+      const userRes = await supabaseRequest('GET', '/auth/v1/user', null, token);
+      if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
+        socket.emit('chat error', 'Oturum geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.');
+        return;
+      }
+
+      const userId = userRes.data.id;
+      const profileRes = await supabaseRequest(
+        'GET',
+        `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username`,
+        null,
+        token
+      );
+
+      const username =
+        (Array.isArray(profileRes.data) && profileRes.data[0] && profileRes.data[0].username) ||
+        (userRes.data.user_metadata && userRes.data.user_metadata.username) ||
+        (userRes.data.email ? userRes.data.email.split('@')[0] : 'Kullanıcı');
+
+      const insertRes = await supabaseRequest(
+        'POST',
+        '/rest/v1/messages',
+        {
+          user_id: userId,
+          username,
+          text
+        },
+        token
+      );
+
+      if (insertRes.status >= 400) {
+        socket.emit('chat error', 'Mesaj veritabanına kaydedilemedi.');
+        return;
+      }
+
+      const savedMessage =
+        Array.isArray(insertRes.data) && insertRes.data[0]
+          ? insertRes.data[0]
+          : { user_id: userId, username, text, created_at: new Date().toISOString() };
+
+      io.emit('chat message', savedMessage);
+    } catch (err) {
+      socket.emit('chat error', 'Mesaj gönderilirken hata oluştu.');
+    }
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Sunucu ${PORT} portunda çalışıyor.`);
+});
