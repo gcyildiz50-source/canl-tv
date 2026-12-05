@@ -1,7 +1,7 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-
+const SUPABASE_URL = process.env.SUPABASE_URL || '[https://tcygspoegtjnxdtdvzxn.supabase.co](https://tcygspoegtjnxdtdvzxn.supabase.co)';
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
