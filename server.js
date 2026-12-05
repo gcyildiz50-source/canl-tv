@@ -14,19 +14,43 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
-const CHANNELS = [
   { name: "TRT 1", category: "Canlı TV", url: "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
   { name: "TRT 2", category: "Canlı TV", url: "https://tv-trt2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Haber", category: "Canlı TV", url: "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Spor", category: "Canlı TV", url: "https://tv-trtspan1.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Spor 2", category: "Canlı TV", url: "https://tv-trtspan2.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT Spor", category: "Canlı TV", url: "https://tv-trtspor1.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT Spor 2", category: "Canlı TV", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Çocuk", category: "Canlı TV", url: "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Müzik", category: "Canlı TV", url: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Belgesel", category: "Canlı TV", url: "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Avaz", category: "Canlı TV", url: "https://tv-trtavaz.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Kurdî", category: "Canlı TV", url: "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Arabi", category: "Canlı TV", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" }
+  { name: "TRT Arabi", category: "Canlı TV", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT World", category: "Canlı TV", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT Türk", category: "Canlı TV", url: "https://tv-trtturk.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA İlkokul", category: "Canlı TV", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Ortaokul", category: "Canlı TV", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Lise", category: "Canlı TV", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
+  { name: "Film Detective (Canlı Sinema)", category: "Canlı TV", url: "https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8" },
+
+  { name: "Haber Global Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=6BX-NUzBSp8" },
+  { name: "NTV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=XEJM4Hcgd3M" },
+  { name: "CNN Türk Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=6N8_r2uwLEc" },
+  { name: "A Haber Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=acwBho1jfE0" },
+  { name: "Halk TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=ZSWPj9VcBUQ" },
+  { name: "Sözcü TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=ztmY_cCtUl0" },
+  { name: "TV100 Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=6g_DvD8e2T0" },
+  { name: "Habertürk TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=RNVNlJSUFoE" },
+  { name: "DMAX Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PLq5A3W0n4dM6g5sL4-N4eW1z8H5y3k2Q1" },
+  { name: "TLC Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PL4fGSI1pDJn5k2Q1x8H5y3L4-N4eW1z8" },
+
+  { name: "Türkçe Dublaj Yabancı Dizi Kuşağı", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLIFPpzbPRwIM" },
+  { name: "Türkçe Dublaj Kore Dizileri (K-Drama)", category: "Diziler", url: "https://www.youtube.com/playlist?list=PL0Ib0Ry4Gn03PIabp6AbdmOyB0jm7b7xM" },
+  { name: "En Sevilen Kore Dizileri", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLFP8TVsMYhnzLJakHIJp0zWQng59gkyal" },
+  { name: "N Kuşağı Yabancı Diziler", category: "Diziler", url: "https://www.youtube.com/playlist?list=PL7lBl5XlcPqfgyXIu_UPyy9-rU1aXtU-I" },
+  { name: "Yabancı Filmler (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/playlist?list=PLru_XWdOhpO3ilU6E6j3JAMnXfQK0JApW" },
+  { name: "Sicilyalılar Çetesi (Türkçe Dublaj)", category: "Diziler", url: "https://www.youtube.com/watch?v=SXMRBa5rDt0" }
 ];
+
 
 function supabaseRequest(method, path, body, bearerToken) {
   return new Promise((resolve, reject) => {
