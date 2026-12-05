@@ -52,8 +52,8 @@ const CHANNELS = [
   { name: "Sözcü TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=ztmY_cCtUl0" },
   { name: "TV100 Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=6g_DvD8e2T0" },
   { name: "Habertürk TV Canlı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=RNVNlJSUFoE" },
-  { name: "DMAX Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PLq5A3W0n4dM6g5sL4-N4eW1z8H5y3k2Q1" },
-  { name: "TLC Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/playlist?list=PL4fGSI1pDJn5k2Q1x8H5y3L4-N4eW1z8" },
+  { name: "DMAX Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=M14UOzJZ9MQ" },
+  { name: "TLC Türkiye Kuşağı", category: "YouTube Canlı", url: "https://www.youtube.com/watch?v=Jgd8TuI-1RA" },
 
   { name: "7 Numara CANLI", category: "Diziler", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
   { name: "TRT ESKİ DİZİLER", category: "Diziler", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
