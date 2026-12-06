@@ -20,6 +20,8 @@ const CHANNELS = [
   { name: "TRT 2", category: "Ulusal", url: "https://tv-trt2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Haber", category: "Ulusal", url: "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Türk", category: "Ulusal", url: "https://tv-trtturk.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT Müzik", category: "Ulusal", url: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
+  { name: "Dream Türk", category: "Ulusal", url: "https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8" },
   { name: "24 TV", category: "Ulusal", url: "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8" },
   { name: "360", category: "Ulusal", url: "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8" },
   { name: "A Haber", category: "Ulusal", url: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8" },
@@ -40,7 +42,6 @@ const CHANNELS = [
   { name: "Halk TV", category: "Ulusal", url: "https://halktv-live.daioncdn.net/halktv/halktv.m3u8" },
   { name: "Kanal 7", category: "Ulusal", url: "https://kanal7-live.daioncdn.net/kanal7/kanal7_1080p.m3u8" },
   { name: "Kanal 7 Avrupa", category: "Ulusal", url: "https://livetv.radyotvonline.net/kanal7live/kanal7avr/playlist.m3u8" },
-  { name: "Kanal D", category: "Ulusal", url: "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3" },
   { name: "TV8", category: "Ulusal", url: "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3" },
   { name: "Haber Global Canlı (YT)", category: "Ulusal", url: "https://www.youtube.com/watch?v=CxNezmwLPAQ" },
   { name: "NTV Canlı (YT)", category: "Ulusal", url: "https://www.youtube.com/watch?v=XEJM4Hcgd3M" },
@@ -54,19 +55,28 @@ const CHANNELS = [
   { name: "TRT Spor 2", category: "Spor", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
   { name: "A Spor", category: "Spor", url: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8" },
   { name: "Ekol Sports", category: "Spor", url: "https://ekoltv-live.ercdn.net/ekolsport/ekolsport.m3u8" },
+  { name: "HTSpor TV", category: "Spor", url: "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web" },
 
   // Çocuk
   { name: "TRT Çocuk", category: "Çocuk", url: "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA İlkokul", category: "Çocuk", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Ortaokul", category: "Çocuk", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Lise", category: "Çocuk", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
   { name: "Baby TV", category: "Çocuk", url: "https://saran-live.ercdn.net/babytv/index.m3u8" },
   { name: "Disney Jr.", category: "Çocuk", url: "https://saran-live.ercdn.net/disneyjunior/index.m3u8" },
 
   // Yabancı
   { name: "TRT World", category: "Yabancı", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Arabi", category: "Yabancı", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
-
- // Müzik
-  { name: "TRT Müzik", category: "Ulusal", url: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
-  { name: "Dream Türk", category: "Ulusal", url: "https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8" },
+  { name: "TRT Kurdî", category: "Yabancı", url: "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
+  { name: "Al Jazeera English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=gCNeDWCI0vo" },
+  { name: "France 24 English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=Ap-UM1O9Ryg" },
+  { name: "DW News (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pqabxBKzB6M" },
+  { name: "Euronews English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pykpO5kGJ98" },
+  { name: "Sky News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=9Auq9mYxFEE" },
+  { name: "ABC News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=w_Ma8oQLmSM" },
+  { name: "Bloomberg Originals (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=dp8PhLsUcFE" },
+  { name: "NASA Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=21X5lGlDOfg" },
 
   // Dizi & Film
   { name: "7 Numara CANLI", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
@@ -75,7 +85,6 @@ const CHANNELS = [
   { name: "Yeşil Çam", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=GQ6t0cq2n2c" },
   { name: "Baht Oyunu", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=T29g4Xbi5P4" },
   { name: "Yeşil Deniz Canlı", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=DKbXb7x38_Y" }
-  
 ];
 
 function supabaseRequest(method, path, body, bearerToken) {
@@ -292,17 +301,43 @@ app.get('/', (req, res) => {
       justify-content: space-between;
       gap: 10px;
     }
+    .top-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .online-badge {
+      background: #472873;
+      border: 1px solid #8a5fd1;
+      color: #f7efff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
     .auth-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
+    .logged-user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #472873;
+      border: 1px solid #7d56b8;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #fbf5ff;
+    }
     .workspace {
       max-width: 1440px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 270px minmax(0, 1fr) 330px;
+      grid-template-columns: 280px minmax(0, 1fr) 330px;
       gap: 14px;
       align-items: start;
     }
@@ -364,8 +399,13 @@ app.get('/', (req, res) => {
       gap: 6px;
       padding-right: 4px;
     }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .channel-btn {
-      width: 100%;
+      flex: 1;
       text-align: left;
       background: #472873;
       color: #f5ebff;
@@ -384,6 +424,23 @@ app.get('/', (req, res) => {
       color: #210e38;
       font-weight: 700;
       border-color: #f3e8ff;
+    }
+    .fav-btn {
+      background: #3d2163;
+      color: #e9d5ff;
+      border: 1px solid #784ec0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .fav-btn:hover {
+      background: #552f87;
+    }
+    .fav-btn.is-fav {
+      background: #e9d5ff;
+      color: #210e38;
+      border-color: #ffffff;
     }
     .player-wrap {
       width: 100%;
@@ -463,16 +520,25 @@ app.get('/', (req, res) => {
 </head>
 <body>
   <div class="top-bar">
-    <div>
-      <strong style="font-size:17px;color:#fbf5ff;">Canlı TV & Sohbet</strong>
-      <div id="status">Giriş yapılmadı.</div>
+    <div class="top-left">
+      <div>
+        <strong style="font-size:17px;color:#fbf5ff;">Canlı TV & Sohbet</strong>
+        <div id="status">Mesaj göndermek için giriş yapabilirsiniz.</div>
+      </div>
+      <div class="online-badge" id="onlineCount">Sitede: 1 kişi</div>
     </div>
-    <div class="auth-controls" id="authBox">
+
+    <div class="auth-controls" id="authGuestBox">
       <input id="regUsername" placeholder="Kullanıcı adı" style="width:130px;" />
       <input id="email" type="email" placeholder="E-posta" style="width:165px;" />
       <input id="password" type="password" placeholder="Şifre" style="width:130px;" />
       <button onclick="registerUser()">Kayıt Ol</button>
       <button onclick="loginUser()">Giriş Yap</button>
+    </div>
+
+    <div class="logged-user-box" id="authUserBox" style="display:none;">
+      <span id="loggedUserLabel"></span>
+      <button onclick="logoutUser()" style="padding:6px 10px;font-size:12px;">Çıkış Yap</button>
     </div>
   </div>
 
@@ -485,12 +551,13 @@ app.get('/', (req, res) => {
         <button onclick="selectCategory('Çocuk', this)">Çocuk</button>
         <button onclick="selectCategory('Yabancı', this)">Yabancı</button>
         <button onclick="selectCategory('Dizi & Film', this)">Dizi &amp; Film</button>
+        <button onclick="selectCategory('Favoriler', this)">Favoriler</button>
       </div>
       <div class="channel-list" id="channelList"></div>
     </aside>
 
     <main class="panel">
-      <h3> CANLI Yayın Oynatıcı</h3>
+      <h3>Yayın Oynatıcı</h3>
       <div class="player-wrap">
         <video id="videoPlayer" controls autoplay playsinline></video>
         <iframe id="ytPlayer" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
@@ -513,10 +580,26 @@ app.get('/', (req, res) => {
     const socket = io();
     let token = localStorage.getItem('sb_token') || '';
     let currentUser = JSON.parse(localStorage.getItem('sb_user') || 'null');
+    let favorites = JSON.parse(localStorage.getItem('tv_favorites') || '[]');
     let hlsInstance = null;
     let allChannels = [];
     let activeCategory = 'Ulusal';
     let selectedChannel = null;
+
+    function isFavorite(ch) {
+      return favorites.includes(ch.url);
+    }
+
+    function toggleFavorite(ch) {
+      if (!ch || !ch.url) return;
+      if (favorites.includes(ch.url)) {
+        favorites = favorites.filter((u) => u !== ch.url);
+      } else {
+        favorites.push(ch.url);
+      }
+      localStorage.setItem('tv_favorites', JSON.stringify(favorites));
+      renderChannels();
+    }
 
     function extractYouTubeEmbedUrl(rawUrl) {
       try {
@@ -539,12 +622,30 @@ app.get('/', (req, res) => {
     }
 
     function updateAuthUI() {
-      const el = document.getElementById('status');
+      const guestBox = document.getElementById('authGuestBox');
+      const userBox = document.getElementById('authUserBox');
+      const userLabel = document.getElementById('loggedUserLabel');
+      const statusEl = document.getElementById('status');
+
       if (currentUser && token) {
-        el.textContent = 'Giriş yapıldı: ' + currentUser.username + ' (' + currentUser.email + ')';
+        guestBox.style.display = 'none';
+        userBox.style.display = 'flex';
+        userLabel.textContent = currentUser.username + ' (' + currentUser.email + ')';
+        statusEl.textContent = 'Oturum açık: sohbete mesaj gönderebilirsin.';
       } else {
-        el.textContent = 'Giriş yapılmadı (mesaj göndermek için giriş yapın).';
+        guestBox.style.display = 'flex';
+        userBox.style.display = 'none';
+        userLabel.textContent = '';
+        statusEl.textContent = 'Mesaj göndermek için giriş yapabilirsiniz.';
       }
+    }
+
+    function logoutUser() {
+      token = '';
+      currentUser = null;
+      localStorage.removeItem('sb_token');
+      localStorage.removeItem('sb_user');
+      updateAuthUI();
     }
 
     async function registerUser() {
@@ -586,24 +687,47 @@ app.get('/', (req, res) => {
 
     function renderChannels() {
       const listEl = document.getElementById('channelList');
-      const filtered = allChannels.filter((ch) => ch.category === activeCategory);
+      const filtered =
+        activeCategory === 'Favoriler'
+          ? allChannels.filter((ch) => isFavorite(ch))
+          : allChannels.filter((ch) => ch.category === activeCategory);
+
       listEl.innerHTML = '';
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.style.fontSize = '13px';
         empty.style.color = '#d8c2f2';
-        empty.textContent = 'Bu kategoride kanal bulunamadı.';
+        empty.textContent =
+          activeCategory === 'Favoriler'
+            ? 'Henüz favori kanal eklemedin. Kanal yanındaki ★ butonuna basarak ekleyebilirsin.'
+            : 'Bu kategoride kanal bulunamadı.';
         listEl.appendChild(empty);
         return;
       }
 
       filtered.forEach((ch) => {
+        const row = document.createElement('div');
+        row.className = 'channel-row';
+
         const btn = document.createElement('button');
         btn.className = 'channel-btn' + (selectedChannel && selectedChannel.url === ch.url ? ' selected' : '');
         btn.textContent = ch.name;
         btn.onclick = () => playChannel(ch, btn);
-        listEl.appendChild(btn);
+
+        const favBtn = document.createElement('button');
+        const favActive = isFavorite(ch);
+        favBtn.className = 'fav-btn' + (favActive ? ' is-fav' : '');
+        favBtn.title = favActive ? 'Favorilerden çıkar' : 'Favorilere ekle';
+        favBtn.textContent = favActive ? '★' : '☆';
+        favBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(ch);
+        };
+
+        row.appendChild(btn);
+        row.appendChild(favBtn);
+        listEl.appendChild(row);
       });
     }
 
@@ -681,6 +805,13 @@ app.get('/', (req, res) => {
       inp.value = '';
     }
 
+    socket.on('online count', (count) => {
+      const badge = document.getElementById('onlineCount');
+      if (badge) {
+        badge.textContent = 'Sitede: ' + (Number(count) || 1) + ' kişi';
+      }
+    });
+
     socket.on('chat history', (rows) => {
       document.getElementById('messages').innerHTML = '';
       (rows || []).forEach(appendMessage);
@@ -695,7 +826,17 @@ app.get('/', (req, res) => {
 </html>`);
 });
 
+function emitOnlineCount() {
+  io.emit('online count', io.engine.clientsCount || 0);
+}
+
 io.on('connection', async (socket) => {
+  emitOnlineCount();
+
+  socket.on('disconnect', () => {
+    emitOnlineCount();
+  });
+
   try {
     const historyRes = await supabaseRequest(
       'GET',
