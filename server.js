@@ -337,7 +337,8 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canlı TV & Sohbet</title>
+  <title>Canlı TV Makinesi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23331c54'/%3E%3Cpolygon points='25,18 47,32 25,46' fill='%23e9d5ff'/%3E%3C/svg%3E" />
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
@@ -351,7 +352,7 @@ app.get('/', (req, res) => {
     }
     .top-bar {
       max-width: 1440px;
-      margin: 0 auto 14px;
+      margin: 0 auto 10px;
       background: #331c54;
       border: 1px solid #59358c;
       padding: 12px 16px;
@@ -367,6 +368,37 @@ app.get('/', (req, res) => {
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fbf5ff;
+      letter-spacing: 0.4px;
+    }
+    .ticker-wrap {
+      max-width: 1440px;
+      margin: 0 auto 14px;
+      background: #3d2163;
+      border: 1px solid #784ec0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f7efff;
+      animation: kayanYazi 22s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes kayanYazi {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
     }
     .online-badge {
       background: #472873;
@@ -600,7 +632,7 @@ app.get('/', (req, res) => {
   <div class="top-bar">
     <div class="top-left">
       <div>
-        <strong style="font-size:17px;color:#fbf5ff;">Canlı TV & Sohbet</strong>
+        <div class="brand-title">Canlı TV Makinesi</div>
         <div id="status">Mesaj göndermek için giriş yapabilirsiniz.</div>
       </div>
       <div class="online-badge" id="onlineCount">Sitede: 1 kişi</div>
@@ -617,6 +649,12 @@ app.get('/', (req, res) => {
     <div class="logged-user-box" id="authUserBox" style="display:none;">
       <span id="loggedUserLabel"></span>
       <button onclick="logoutUser()" style="padding:6px 10px;font-size:12px;">Çıkış Yap</button>
+    </div>
+  </div>
+
+  <div class="ticker-wrap" aria-label="Kayan Yazı">
+    <div class="ticker-track" id="kayanYaziMetni">
+      Canlı TV Makinesi yayında! Ulusal, Spor, Çocuk, Yabancı ve Dizi &amp; Film kanallarını seçebilir, favorilerinize ekleyebilir ve sohbete katılabilirsiniz.
     </div>
   </div>
 
