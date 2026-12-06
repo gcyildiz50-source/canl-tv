@@ -77,8 +77,8 @@ const CHANNELS = [
   { name: "TRT Spor 2", category: "Spor", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Spor Yıldız", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/978e9210-f530-44ae-99c8-8bdfc998b071.m3u8" },
   { name: "TRT 3 Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/82cce5b2-d998-4108-85d8-db0728722c4a" },
-  { name: "TVF VOLEYBOL T", category: "Spor", url: "hhttps://www.youtube.com/watch?v=QLyMD-4l1HQ" },
   { name: "A Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/0d7bcd25-1301-4ebf-bc8f-ccb7dec31577.m3u8" },
+  { name: "HT Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/3aae30d4-6a42-46f1-9e7b-7524748a940b.m3u8" },
   { name: "Ekol Sports", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/e71f5266-932f-4348-a530-ee3a48520e3e.m3u8" },
   { name: "Sıfır TV", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/d1208b47-c4c7-48d2-8c1a-d36cdadf5467.m3u8" },
   { name: "Tivibu Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/e47153e0-42fe-4980-8570-e840d1cc1cf4.m3u8" },
@@ -91,12 +91,17 @@ const CHANNELS = [
 
   // Çocuk
   { name: "TRT Çocuk", category: "Çocuk", url: "https://tv-trtcocuk.medya.trt.com.tr/master_1440.m3u8" },
+  { name: "TRT Diyanet Çocuk", category: "Çocuk", url: "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA İlkokul", category: "Çocuk", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Ortaokul", category: "Çocuk", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Lise", category: "Çocuk", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
   { name: "Baby TV", category: "Çocuk", url: "https://saran-live.ercdn.net/babytv/index.m3u8" },
   { name: "Disney Jr.", category: "Çocuk", url: "https://saran-live.ercdn.net/disneyjunior/index.m3u8" },
 
   // Yabancı
   { name: "TRT World", category: "Yabancı", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Arabi", category: "Yabancı", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT Kurdî", category: "Yabancı", url: "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
   { name: "Belgesel TV", category: "Yabancı", url: "https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/belgesel-tv/playlist/0.m3u8" },
   { name: "Nature Time", category: "Yabancı", url: "https://amg00090-blueantmedia-naturetime-samsungfr-yakbf.amagi.tv/ts-eu-w1-n2/playlist/amg00090-blueantmedia-naturetime-samsungfr/cb573f1f6573629098cf3d78d1f44882847b3dcb0e6c886470af4a9765d97800dbe8ae84ae5b910c4c9e1fc061017d360439cd1dd56c49c1da63b820743c4b21fdcde00080dd0d0cb1df11292ca36265299a7369cc350f7bd2ec5a2f803ebe764c53cb017c593f88f258a9734cc59e0a957f39e8fc8b307b24455a9c5a43e6a64cb7f9b355148e6ef7e5014a957910fa83439fd501b2d6d75a834b8423f94795c3a48bd21586e4235293738a80cd8a430df8fa1bb7ec1fd1fd9f7b349d7f31346f3f8486a68e82b81b25393addead9b075fa69bee1b752ae56c969b74380358469bf1ba0a339c803051123335b8aed210d0baff2a598bb0632a569f5bba3ba1919cba0452a149b2eb0705a150313f80070e935efb19602be220b78e0db28be88a08cffb5c2689937c6cefaa2f023246c290d9c54ae966c947c9328e886242852494bba8915eab2990f602c1fddc069dd1d4ded80cb9b895a728a410b4ae465ee5e0747c5202329b67ab7c96a2cc10d22b11811b718398949f9f80bf0a4d0ea4f7b96d6d54df26aa0e45e87b852e73d72094280f32a5e57453285bd3143632fb1308eb9fde8790d0ffbe48daf90215f290d57035cc5b29d33f1e8e7261211cd565c105718059909d32992407e0920cd11c4bf4b13a1033226f2a82f57393dc59a51e0430a74e9d3c6ef05534757cf5125a423c49cd5f086/132/1920x1080_4716800/index.m3u8" },
   { name: "Yaban TV", category: "Yabancı", url: "https://streams.uzunmuhalefet.com/stream/610b517c-1882-4c9e-a1e5-4272601eefd2.m3u8" },
@@ -106,15 +111,19 @@ const CHANNELS = [
   { name: "Köy TV", category: "Yabancı", url: "https://streams.uzunmuhalefet.com/stream/7a1294e7-9fa8-4c3d-89b8-eb67e33bc2e6.m3u8" },
   { name: "Al Jazeera English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=gCNeDWCI0vo" },
   { name: "France 24 English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=Ap-UM1O9Ryg" },
+  { name: "DW News (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pqabxBKzB6M" },
+  { name: "Euronews English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pykpO5kGJ98" },
+  { name: "Sky News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=9Auq9mYxFEE" },
+  { name: "ABC News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=w_Ma8oQLmSM" },
+  { name: "Bloomberg Originals (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=dp8PhLsUcFE" },
+  { name: "NASA Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=21X5lGlDOfg" },
 
   // Dizi & Film
   { name: "Tabii", category: "Dizi & Film", url: "https://ceokzokgtd.erbvr.com/tabiitv/tabiitv.m3u8" },
   { name: "Yesilcam", category: "Dizi & Film", url: "https://bstelevision.com/proxy_stream.php?u=http://162.212.179.33:80/gin-trn09/gt-yesilcam-tv1/tracks-v1a1/rewind-8800.m3u8" },
   { name: "Yesilcam 2", category: "Dizi & Film", url: "https://bstelevision.com/proxy_stream.php?u=http://162.212.179.33:80/gin-trn09/gt-yesilcam-tv2/tracks-v1a1/rewind-8800.m3u8" },
   { name: "Rize Turk", category: "Dizi & Film", url: "https://yayin.rizeturk.com:3777/hybrid/play.m3u8" },
- { name: "Super Turk", category: "Dizi & Film", url: "https://bstelevision.com/proxy_stream.php?video_id=0&type=m3u8&u=http%3A%2F%2F75.119.144.48%2FSUPERTURK_TV_STREAM%2Ftracks-v1a1%2Fmono.m3u8" },
-  { name: "TVF VOLEYBOL T", category: "Spor", url: "hhttps://www.youtube.com/watch?v=QLyMD-4l1HQ" },
- 
+  { name: "Super Turk", category: "Dizi & Film", url: "https://bstelevision.com/proxy_stream.php?video_id=0&type=m3u8&u=http%3A%2F%2F75.119.144.48%2FSUPERTURK_TV_STREAM%2Ftracks-v1a1%2Fmono.m3u8" },
   { name: "7 Numara CANLI", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
   { name: "TRT ESKİ DİZİLER", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
   { name: "Erkenci Kuş", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=OZ_YM_w-jWQ" },
@@ -319,6 +328,44 @@ app.get('/api/messages', async (req, res) => {
   }
 });
 
+app.delete('/api/messages', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization ?? '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+    if (!bearer) {
+      return res.status(401).json({ error: 'Sohbeti temizlemek için giriş yapmalısınız.' });
+    }
+
+    const userRes = await supabaseRequest('GET', '/auth/v1/user', null, bearer);
+    if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
+      return res.status(401).json({ error: 'Oturum geçersiz. Lütfen çıkış yapıp tekrar giriş yapın.' });
+    }
+
+    const userEmail = String(userRes.data.email ?? '').toLowerCase();
+    const isAdmin = Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Tüm sohbeti temizleme yetkisi yalnızca yöneticidedir.' });
+    }
+
+    const delToken = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : bearer;
+    const delApiKey = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : SUPABASE_ANON_KEY;
+
+    const delRes = await supabaseRequest('DELETE', '/rest/v1/messages?id=not.is.null', null, delToken, delApiKey);
+
+    if (delRes.status >= 400) {
+      return res.status(delRes.status).json({
+        error: 'Sohbet silinemedi. Render Environment içinde SUPABASE_SERVICE_ROLE_KEY ayarını kontrol edin.'
+      });
+    }
+
+    io.emit('chat cleared');
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: 'Toplu silme sırasında hata oluştu: ' + err.message });
+  }
+});
+
 app.delete('/api/messages/:id', async (req, res) => {
   try {
     const authHeader = req.headers.authorization ?? '';
@@ -476,6 +523,28 @@ app.get('/', (req, res) => {
       margin: 0 0 10px;
       color: #f7efff;
       font-size: 16px;
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chat-header h3 {
+      margin: 0;
+    }
+    .clear-chat-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #5b3491;
+      color: #fbf5ff;
+      border: 1px solid #9d74e0;
+      border-radius: 7px;
+    }
+    .clear-chat-btn:hover {
+      background: #c084fc;
+      color: #210e38;
     }
     input {
       padding: 8px 10px;
@@ -715,7 +784,10 @@ app.get('/', (req, res) => {
     </main>
 
     <aside class="panel chat-panel">
-      <h3>Sohbet</h3>
+      <div class="chat-header">
+        <h3>Sohbet</h3>
+        <button id="clearChatBtn" class="clear-chat-btn" style="display:none;" onclick="clearAllMessages()">Sohbeti Temizle</button>
+      </div>
       <div id="messages"></div>
       <div class="chat-form">
         <input id="chatInput" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter') sendMessage()" />
@@ -780,18 +852,21 @@ app.get('/', (req, res) => {
       const userBox = document.getElementById('authUserBox');
       const userLabel = document.getElementById('loggedUserLabel');
       const statusEl = document.getElementById('status');
+      const clearBtn = document.getElementById('clearChatBtn');
 
       if (currentUser && token) {
         guestBox.style.display = 'none';
         userBox.style.display = 'flex';
         userLabel.textContent = currentUser.username + (currentUser.isAdmin ? ' [Yönetici]' : '');
+        clearBtn.style.display = currentUser.isAdmin ? 'inline-block' : 'none';
         statusEl.textContent = currentUser.isAdmin
-          ? 'Yönetici oturumu açık: tüm mesajları silebilirsin.'
+          ? 'Yönetici oturumu açık: tüm sohbeti toplu silebilirsin.'
           : 'Oturum açık: sohbete mesaj gönderebilirsin.';
       } else {
         guestBox.style.display = 'flex';
         userBox.style.display = 'none';
         userLabel.textContent = '';
+        clearBtn.style.display = 'none';
         statusEl.textContent = 'Mesaj göndermek için giriş yapabilirsiniz.';
       }
     }
@@ -954,6 +1029,19 @@ app.get('/', (req, res) => {
       }
     }
 
+    async function clearAllMessages() {
+      if (!token || !currentUser || !currentUser.isAdmin) return;
+      if (!confirm('Tüm sohbet mesajları kalıcı olarak silinsin mi?')) return;
+      const r = await fetch('/api/messages', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        alert(d.error ?? 'Sohbet temizlenemedi.');
+      }
+    }
+
     function appendMessage(m) {
       const div = document.createElement('div');
       div.className = 'msg';
@@ -1003,6 +1091,9 @@ app.get('/', (req, res) => {
     socket.on('message deleted', ({ id }) => {
       const el = document.querySelector('[data-msg-id="' + id + '"]');
       if (el) el.remove();
+    });
+    socket.on('chat cleared', () => {
+      document.getElementById('messages').innerHTML = '';
     });
     socket.on('chat error', (msg) => alert(msg));
 
