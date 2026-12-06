@@ -77,6 +77,7 @@ const CHANNELS = [
   { name: "TRT Spor 2", category: "Spor", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Spor Yıldız", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/978e9210-f530-44ae-99c8-8bdfc998b071.m3u8" },
   { name: "TRT 3 Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/82cce5b2-d998-4108-85d8-db0728722c4a" },
+  { name: "TVF VOLEYBOL T", category: "Spor", url: "hhttps://www.youtube.com/watch?v=QLyMD-4l1HQ" },
   { name: "A Spor", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/0d7bcd25-1301-4ebf-bc8f-ccb7dec31577.m3u8" },
   { name: "Ekol Sports", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/e71f5266-932f-4348-a530-ee3a48520e3e.m3u8" },
   { name: "Sıfır TV", category: "Spor", url: "https://streams.uzunmuhalefet.com/stream/d1208b47-c4c7-48d2-8c1a-d36cdadf5467.m3u8" },
