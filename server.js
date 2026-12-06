@@ -491,7 +491,7 @@ app.get('/', (req, res) => {
     </aside>
 
     <main class="panel">
-      <h3>Yayın Oynatıcı</h3>
+      <h3> CANLI Yayın Oynatıcı</h3>
       <div class="player-wrap">
         <video id="videoPlayer" controls autoplay playsinline></video>
         <iframe id="ytPlayer" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
