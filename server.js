@@ -65,7 +65,9 @@ const CHANNELS = [
   { name: "TRT World", category: "Yabancı", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
   { name: "TRT Arabi", category: "Yabancı", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
 
-
+ // Müzik
+  { name: "TRT Müzik", category: "Ulusal", url: "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8" },
+  { name: "Dream Türk", category: "Ulusal", url: "https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8" },
 
   // Dizi & Film
   { name: "7 Numara CANLI", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
