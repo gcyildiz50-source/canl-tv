@@ -272,8 +272,8 @@ app.get('/', (req, res) => {
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
-    .box { max-width: 900px; margin: 0 auto 16px; background: #1e1e1e; padding: 14px; border-radius: 8px; }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 26px; background: #a500a5; color: #eee; }
+    .box { max-width: 900px; margin: 0 auto 16px; background: #1e1e1e; padding: 14px; border-radius: 9px; }
     input, button, select { padding: 8px; margin: 4px 0; border-radius: 4px; border: 1px solid #444; }
     button { cursor: pointer; background: #bf84ff; color: #fff; border: none; }
     #messages { height: 220px; overflow-y: auto; background: #141414; padding: 10px; border-radius: 6px; margin-bottom: 8px; }
