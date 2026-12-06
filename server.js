@@ -37,6 +37,8 @@ const CHANNELS = [
   { name: "Diyanet TV", category: "Ulusal", url: "https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8" },
   { name: "Ekol TV", category: "Ulusal", url: "https://ekoltv-live.ercdn.net/ekoltv/ekoltv.m3u8" },
   { name: "Ekotürk", category: "Ulusal", url: "https://cdn.ekoturk.net/hls/master.m3u8" },
+  { name: "Kanal D", category: "Ulusal", url: "http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/KanalD.stream/playlist.m3u8" },
+  { name: "Show TV", category: "Ulusal", url: "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8" },
   { name: "Euro D", category: "Ulusal", url: "https://live.duhnet.tv/S2/HLS_LIVE/eurodnp/track_4_1000/playlist.m3u8" },
   { name: "Flash Haber TV", category: "Ulusal", url: "https://b01c02nl.mediatriple.net/videoonlylive/mtyycglqauzjhlive/broadcast_67c053c48829f.smil/playlist.m3u8" },
   { name: "Haber Global", category: "Ulusal", url: "https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8" },
@@ -60,6 +62,9 @@ const CHANNELS = [
 
   // Çocuk
   { name: "TRT Çocuk", category: "Çocuk", url: "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA İlkokul", category: "Çocuk", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Ortaokul", category: "Çocuk", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
+  { name: "TRT EBA Lise", category: "Çocuk", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
   { name: "Baby TV", category: "Çocuk", url: "https://saran-live.ercdn.net/babytv/index.m3u8" },
   { name: "Disney Jr.", category: "Çocuk", url: "https://saran-live.ercdn.net/disneyjunior/index.m3u8" },
 
@@ -334,4 +339,208 @@ app.get('/', (req, res) => {
       border: 1px solid #784ec0;
       padding: 9px 10px;
       border-radius: 8px;
-      font-size:
+      font-size: 14px;
+      line-height: 1;
+    }
+    .fav-btn:hover {
+      background: #552f87;
+    }
+    .fav-btn.is-fav {
+      background: #e9d5ff;
+      color: #210e38;
+      border-color: #ffffff;
+    }
+    .player-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #140924;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #653d9e;
+    }
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+      background: #140924;
+    }
+    #streamTitle {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8f0ff;
+    }
+    #streamInfo {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #d8c2f2;
+      word-break: break-all;
+    }
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 440px;
+    }
+    #messages {
+      flex: 1;
+      height: 360px;
+      overflow-y: auto;
+      background: #221138;
+      border: 1px solid #59358c;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #f5ebff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .msg strong {
+      color: #e9d5ff;
+    }
+    .del-msg-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      background: #5b3491;
+      color: #f8f0ff;
+      border: 1px solid #8a5fd1;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .del-msg-btn:hover {
+      background: #c084fc;
+      color: #210e38;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+    }
+    #status {
+      font-size: 13px;
+      color: #ead6ff;
+    }
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .channel-list {
+        max-height: 220px;
+      }
+      #messages {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <div>
+        <strong style="font-size:17px;color:#fbf5ff;">Canlı TV & Sohbet</strong>
+        <div id="status">Mesaj göndermek için giriş yapabilirsiniz.</div>
+      </div>
+      <div class="online-badge" id="onlineCount">Sitede: 1 kişi</div>
+    </div>
+
+    <div class="auth-controls" id="authGuestBox">
+      <input id="regUsername" placeholder="Kullanıcı adı" style="width:130px;" />
+      <input id="email" type="email" placeholder="E-posta" style="width:165px;" />
+      <input id="password" type="password" placeholder="Şifre" style="width:130px;" />
+      <button onclick="registerUser()">Kayıt Ol</button>
+      <button onclick="loginUser()">Giriş Yap</button>
+    </div>
+
+    <div class="logged-user-box" id="authUserBox" style="display:none;">
+      <span id="loggedUserLabel"></span>
+      <button onclick="logoutUser()" style="padding:6px 10px;font-size:12px;">Çıkış Yap</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel">
+      <h3>Kanallar</h3>
+      <div class="cat-tabs" id="categoryTabs">
+        <button class="active-cat" onclick="selectCategory('Ulusal', this)">Ulusal</button>
+        <button onclick="selectCategory('Spor', this)">Spor</button>
+        <button onclick="selectCategory('Çocuk', this)">Çocuk</button>
+        <button onclick="selectCategory('Yabancı', this)">Yabancı</button>
+        <button onclick="selectCategory('Dizi & Film', this)">Dizi &amp; Film</button>
+        <button onclick="selectCategory('Favoriler', this)">Favoriler</button>
+      </div>
+      <div class="channel-list" id="channelList"></div>
+    </aside>
+
+    <main class="panel">
+      <h3>Yayın Oynatıcı</h3>
+      <div class="player-wrap">
+        <video id="videoPlayer" controls autoplay playsinline></video>
+        <iframe id="ytPlayer" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+      <div id="streamTitle">Kanal seçiliyor...</div>
+      <div id="streamInfo"></div>
+    </main>
+
+    <aside class="panel chat-panel">
+      <h3>Sohbet</h3>
+      <div id="messages"></div>
+      <div class="chat-form">
+        <input id="chatInput" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button onclick="sendMessage()">Gönder</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const socket = io();
+    let token = localStorage.getItem('sb_token') || '';
+    let currentUser = JSON.parse(localStorage.getItem('sb_user') || 'null');
+    let favorites = JSON.parse(localStorage.getItem('tv_favorites') || '[]');
+    let hlsInstance = null;
+    let allChannels = [];
+    let activeCategory = 'Ulusal';
+    let selectedChannel = null;
+
+    function canDeleteMessage(m) {
+      if (!currentUser || !token || m.id === undefined || m.id === null) return false;
+      if (currentUser.isAdmin) return true;
+      return Boolean(m.user_id && currentUser.id === m.user_id);
+    }
+
+    function isFavorite(ch) {
+      return favorites.includes(ch.url);
+    }
+
+    function toggleFavorite(ch) {
+      if (!ch || !ch.url) return;
+      if (favorites.includes(ch.url)) {
+        favorites = favorites.filter((u) => u !== ch.url);
+      } else {
+        favorites.push(ch.url);
+      }
+      localStorage.setItem('tv_favorites', JSON.stringify(favorites));
+      renderChannels();
+    }
+
+    function extractYouTubeEmbedUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.replace('/', '').trim();
+          return id ? 'https://www.youtube.com/embed/' + id + '?autoplay=1' : null;
+        }
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.startsWith('/embed/')) {
+            return rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'autoplay=1';
+          }
+          const v = u.searchParams
