@@ -78,7 +78,6 @@ const CHANNELS = [
   { name: "NASA Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=21X5lGlDOfg" },
 
   // Dizi & Film
-  { name: "Film Detective (Canlı Sinema)", category: "Dizi & Film", url: "https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8" },
   { name: "7 Numara CANLI", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
   { name: "TRT ESKİ DİZİLER", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
   { name: "Erkenci Kuş", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=OZ_YM_w-jWQ" },
