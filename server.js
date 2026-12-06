@@ -59,29 +59,17 @@ const CHANNELS = [
   { name: "TRT Spor 2", category: "Spor", url: "https://tv-trtspor2.medya.trt.com.tr/master.m3u8" },
   { name: "A Spor", category: "Spor", url: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8" },
   { name: "Ekol Sports", category: "Spor", url: "https://ekoltv-live.ercdn.net/ekolsport/ekolsport.m3u8" },
-  { name: "HTSpor TV", category: "Spor", url: "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web" },
+ 
 
   // Çocuk
   { name: "TRT Çocuk", category: "Çocuk", url: "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA İlkokul", category: "Çocuk", url: "https://tv-e-okul00.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA Ortaokul", category: "Çocuk", url: "https://tv-e-okul01.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT EBA Lise", category: "Çocuk", url: "https://tv-e-okul02.medya.trt.com.tr/master.m3u8" },
   { name: "Baby TV", category: "Çocuk", url: "https://saran-live.ercdn.net/babytv/index.m3u8" },
   { name: "Disney Jr.", category: "Çocuk", url: "https://saran-live.ercdn.net/disneyjunior/index.m3u8" },
 
   // Yabancı
   { name: "TRT World", category: "Yabancı", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Arabi", category: "Yabancı", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" },
-  { name: "TRT Kurdî", category: "Yabancı", url: "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8" },
-  { name: "Al Jazeera English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=gCNeDWCI0vo" },
-  { name: "France 24 English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=Ap-UM1O9Ryg" },
-  { name: "DW News (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pqabxBKzB6M" },
-  { name: "Euronews English (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=pykpO5kGJ98" },
-  { name: "Sky News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=9Auq9mYxFEE" },
-  { name: "ABC News Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=w_Ma8oQLmSM" },
-  { name: "Bloomberg Originals (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=dp8PhLsUcFE" },
-  { name: "NASA Live (YT)", category: "Yabancı", url: "https://www.youtube.com/watch?v=21X5lGlDOfg" },
-
+  { name: "TRT Arabi", category: "Yabancı", url: "https://tv-trtarabi.medya.trt.com.tr/master.m3u8" }
+ { name: "SportsGrid (1080p)", category: "Spor", url: " https://sportsgrid-tribal.amagi.tv/playlist.m3u8" },
   // Dizi & Film
   { name: "7 Numara CANLI", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=rS5dHYQsSxs" },
   { name: "TRT ESKİ DİZİLER", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=6SkIsrCIPfQ" },
