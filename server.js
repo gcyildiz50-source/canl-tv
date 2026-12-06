@@ -91,7 +91,76 @@ const CHANNELS = [
 function supabaseRequest(method, path, body, bearerToken, customApiKey) {
   return new Promise((resolve, reject) => {
     const baseUrl = new URL(SUPABASE_URL);
-    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`; const payload = body ? JSON.stringify(body) : null; const apiKey = customApiKey ? customApiKey : SUPABASE_ANON_KEY; const authToken = bearerToken ? bearerToken : apiKey;  const headers = { 'apikey': apiKey, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };  if (payload) { headers['Content-Length'] = Buffer.byteLength(payload); }  const req = https.request( { hostname: baseUrl.hostname, port: 443, path: fullPath, method, headers }, (res) => { let raw = ''; res.on('data', (chunk) => { raw += chunk; }); res.on('end', () => { let parsed = null; try { parsed = raw ? JSON.parse(raw) : null; } catch (_) { parsed = raw; } resolve({ status: res.statusCode, data: parsed }); }); } );  req.on('error', reject); if (payload) { req.write(payload); } req.end(); }); }  app.get('/api/channels', (req, res) => { res.json(CHANNELS); });  app.post('/api/register', async (req, res) => { try { const body = req.body ? req.body : {}; const username = body.username; const email = body.email; const password = body.password;  if (!username \vert{}\vert{} !email \vert{}\vert{} !password) { return res.status(400).json({ error: 'Kullanıcı adı, e-posta ve şifre zorunludur.' }); }  const cleanUsername = String(username).trim(); const cleanEmail = String(email).trim().toLowerCase();  const existingProfile = await supabaseRequest( 'GET', `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id`
+    const fullPath = `${baseUrl.pathname.replace(/\/$/, '')}${path}`;
+    const payload = body ? JSON.stringify(body) : null;
+    const apiKey = customApiKey ? customApiKey : SUPABASE_ANON_KEY;
+    const authToken = bearerToken ? bearerToken : apiKey;
+
+    const headers = {
+      'apikey': apiKey,
+      'Authorization': 'Bearer ' + authToken,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    if (payload) {
+      headers['Content-Length'] = Buffer.byteLength(payload);
+    }
+
+    const req = https.request(
+      {
+        hostname: baseUrl.hostname,
+        port: 443,
+        path: fullPath,
+        method,
+        headers
+      },
+      (res) => {
+        let raw = '';
+        res.on('data', (chunk) => {
+          raw += chunk;
+        });
+        res.on('end', () => {
+          let parsed = null;
+          try {
+            parsed = raw ? JSON.parse(raw) : null;
+          } catch (_) {
+            parsed = raw;
+          }
+          resolve({ status: res.statusCode, data: parsed });
+        });
+      }
+    );
+
+    req.on('error', reject);
+    if (payload) {
+      req.write(payload);
+    }
+    req.end();
+  });
+}
+
+app.get('/api/channels', (req, res) => {
+  res.json(CHANNELS);
+});
+
+app.post('/api/register', async (req, res) => {
+  try {
+    const body = req.body ? req.body : {};
+    const username = body.username;
+    const email = body.email;
+    const password = body.password;
+
+    if (!username || !email || !password) {
+      return res.status(400).json({ error: 'Kullanıcı adı, e-posta ve şifre zorunludur.' });
+    }
+
+    const cleanUsername = String(username).trim();
+    const cleanEmail = String(email).trim().toLowerCase();
+
+    const existingProfile = await supabaseRequest(
+      'GET',
+      `/rest/v1/profiles?username=eq.${encodeURIComponent(cleanUsername)}&select=id`
     );
     if (Array.isArray(existingProfile.data) && existingProfile.data.length > 0) {
       return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
@@ -163,7 +232,120 @@ app.post('/api/login', async (req, res) => {
 
     const profileRes = await supabaseRequest(
       'GET',
-      `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`, null, accessToken );  let username = (Array.isArray(profileRes.data) && profileRes.data[0] && profileRes.data[0].username) ?? (loginRes.data.user.user_metadata && loginRes.data.user.user_metadata.username) ?? userEmail.split('@')[0];  if (!Array.isArray(profileRes.data) \vert{}\vert{} profileRes.data.length === 0) { await supabaseRequest( 'POST', '/rest/v1/profiles', { id: userId, username, email: userEmail }, accessToken ); }  return res.json({ access_token: accessToken, user: { id: userId, email: userEmail, username, isAdmin: Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL) } }); } catch (err) { return res.status(500).json({ error: 'Giriş sırasında hata oluştu: ' + err.message }); } });  app.get('/api/messages', async (req, res) => { try { const msgRes = await supabaseRequest( 'GET', '/rest/v1/messages?select=id,user_id,username,text,created_at&order=created_at.asc&limit=100' ); if (msgRes.status >= 400) { return res.status(msgRes.status).json({ error: 'Mesajlar alınamadı.' }); } return res.json(Array.isArray(msgRes.data) ? msgRes.data : []); } catch (err) { return res.status(500).json({ error: 'Mesajlar yüklenemedi: ' + err.message }); } });  app.delete('/api/messages', async (req, res) => { try { const authHeader = req.headers.authorization ?? ''; const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';  if (!bearer) { return res.status(401).json({ error: 'Sohbeti temizlemek için giriş yapmalısınız.' }); }  const userRes = await supabaseRequest('GET', '/auth/v1/user', null, bearer); if (userRes.status >= 400 \vert{}\vert{} !userRes.data \vert{}\vert{} !userRes.data.id) { return res.status(401).json({ error: 'Oturum geçersiz. Lütfen çıkış yapıp tekrar giriş yapın.' }); }  const userEmail = String(userRes.data.email ?? '').toLowerCase(); const isAdmin = Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL); if (!isAdmin) { return res.status(403).json({ error: 'Tüm sohbeti temizleme yetkisi yalnızca yöneticidedir.' }); }  const delToken = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : bearer; const delApiKey = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : SUPABASE_ANON_KEY;  const delRes = await supabaseRequest('DELETE', '/rest/v1/messages?id=not.is.null', null, delToken, delApiKey);  if (delRes.status >= 400) { return res.status(delRes.status).json({ error: 'Sohbet silinemedi. Render Environment içinde SUPABASE_SERVICE_ROLE_KEY ayarını kontrol edin.' }); }  io.emit('chat cleared'); return res.json({ ok: true }); } catch (err) { return res.status(500).json({ error: 'Toplu silme sırasında hata oluştu: ' + err.message }); } });  app.delete('/api/messages/:id', async (req, res) => { try { const authHeader = req.headers.authorization ?? ''; const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''; const msgId = req.params.id;  if (!bearer) { return res.status(401).json({ error: 'Mesaj silmek için giriş yapmalısınız.' }); } if (!msgId) { return res.status(400).json({ error: 'Mesaj kimliği eksik.' }); }  const userRes = await supabaseRequest('GET', '/auth/v1/user', null, bearer); if (userRes.status >= 400 \vert{}\vert{} !userRes.data \vert{}\vert{} !userRes.data.id) { return res.status(401).json({ error: 'Oturum geçersiz. Lütfen çıkış yapıp tekrar giriş yapın.' }); }  const userId = userRes.data.id; const userEmail = String(userRes.data.email ?? '').toLowerCase(); const isAdmin = Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL);  const deletePath = isAdmin ? `/rest/v1/messages?id=eq.${encodeURIComponent(msgId)}`
+      `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username,email`,
+      null,
+      accessToken
+    );
+
+    let username =
+      (Array.isArray(profileRes.data) && profileRes.data[0] && profileRes.data[0].username) ??
+      (loginRes.data.user.user_metadata && loginRes.data.user.user_metadata.username) ??
+      userEmail.split('@')[0];
+
+    if (!Array.isArray(profileRes.data) || profileRes.data.length === 0) {
+      await supabaseRequest(
+        'POST',
+        '/rest/v1/profiles',
+        {
+          id: userId,
+          username,
+          email: userEmail
+        },
+        accessToken
+      );
+    }
+
+    return res.json({
+      access_token: accessToken,
+      user: {
+        id: userId,
+        email: userEmail,
+        username,
+        isAdmin: Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL)
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Giriş sırasında hata oluştu: ' + err.message });
+  }
+});
+
+app.get('/api/messages', async (req, res) => {
+  try {
+    const msgRes = await supabaseRequest(
+      'GET',
+      '/rest/v1/messages?select=id,user_id,username,text,created_at&order=created_at.asc&limit=100'
+    );
+    if (msgRes.status >= 400) {
+      return res.status(msgRes.status).json({ error: 'Mesajlar alınamadı.' });
+    }
+    return res.json(Array.isArray(msgRes.data) ? msgRes.data : []);
+  } catch (err) {
+    return res.status(500).json({ error: 'Mesajlar yüklenemedi: ' + err.message });
+  }
+});
+
+app.delete('/api/messages', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization ?? '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+    if (!bearer) {
+      return res.status(401).json({ error: 'Sohbeti temizlemek için giriş yapmalısınız.' });
+    }
+
+    const userRes = await supabaseRequest('GET', '/auth/v1/user', null, bearer);
+    if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
+      return res.status(401).json({ error: 'Oturum geçersiz. Lütfen çıkış yapıp tekrar giriş yapın.' });
+    }
+
+    const userEmail = String(userRes.data.email ?? '').toLowerCase();
+    const isAdmin = Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Tüm sohbeti temizleme yetkisi yalnızca yöneticidedir.' });
+    }
+
+    const delToken = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : bearer;
+    const delApiKey = SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : SUPABASE_ANON_KEY;
+
+    const delRes = await supabaseRequest('DELETE', '/rest/v1/messages?id=not.is.null', null, delToken, delApiKey);
+
+    if (delRes.status >= 400) {
+      return res.status(delRes.status).json({
+        error: 'Sohbet silinemedi. Render Environment içinde SUPABASE_SERVICE_ROLE_KEY ayarını kontrol edin.'
+      });
+    }
+
+    io.emit('chat cleared');
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: 'Toplu silme sırasında hata oluştu: ' + err.message });
+  }
+});
+
+app.delete('/api/messages/:id', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization ?? '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const msgId = req.params.id;
+
+    if (!bearer) {
+      return res.status(401).json({ error: 'Mesaj silmek için giriş yapmalısınız.' });
+    }
+    if (!msgId) {
+      return res.status(400).json({ error: 'Mesaj kimliği eksik.' });
+    }
+
+    const userRes = await supabaseRequest('GET', '/auth/v1/user', null, bearer);
+    if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
+      return res.status(401).json({ error: 'Oturum geçersiz. Lütfen çıkış yapıp tekrar giriş yapın.' });
+    }
+
+    const userId = userRes.data.id;
+    const userEmail = String(userRes.data.email ?? '').toLowerCase();
+    const isAdmin = Boolean(ADMIN_EMAIL && userEmail === ADMIN_EMAIL);
+
+    const deletePath = isAdmin
+      ? `/rest/v1/messages?id=eq.${encodeURIComponent(msgId)}`
       : `/rest/v1/messages?id=eq.${encodeURIComponent(msgId)}&user_id=eq.${encodeURIComponent(userId)}`;
 
     const delToken = isAdmin && SUPABASE_SERVICE_ROLE_KEY ? SUPABASE_SERVICE_ROLE_KEY : bearer;
@@ -365,4 +547,600 @@ app.get('/', (req, res) => {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding-right:
+      padding-right: 4px;
+    }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .channel-btn {
+      flex: 1;
+      text-align: left;
+      background: #472873;
+      color: #f5ebff;
+      border: 1px solid #6f44ad;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .channel-btn:hover {
+      background: #5b3491;
+      color: #ffffff;
+    }
+    .channel-btn.selected {
+      background: #c084fc;
+      color: #210e38;
+      font-weight: 700;
+      border-color: #f3e8ff;
+    }
+    .fav-btn {
+      background: #3d2163;
+      color: #e9d5ff;
+      border: 1px solid #784ec0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .fav-btn:hover {
+      background: #552f87;
+    }
+    .fav-btn.is-fav {
+      background: #e9d5ff;
+      color: #210e38;
+      border-color: #ffffff;
+    }
+    .player-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #140924;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #653d9e;
+    }
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+      background: #140924;
+    }
+    #streamTitle {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8f0ff;
+    }
+    #streamInfo {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #d8c2f2;
+      word-break: break-all;
+    }
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 440px;
+    }
+    #messages {
+      flex: 1;
+      height: 360px;
+      overflow-y: auto;
+      background: #221138;
+      border: 1px solid #59358c;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #f5ebff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .msg strong {
+      color: #e9d5ff;
+    }
+    .del-msg-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      background: #5b3491;
+      color: #f8f0ff;
+      border: 1px solid #8a5fd1;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .del-msg-btn:hover {
+      background: #c084fc;
+      color: #210e38;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+    }
+    #status {
+      font-size: 13px;
+      color: #ead6ff;
+    }
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .channel-list {
+        max-height: 220px;
+      }
+      #messages {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <div>
+        <div class="brand-title">Canlı TV Makinesi</div>
+        <div id="status">Mesaj göndermek için giriş yapabilirsiniz.</div>
+      </div>
+      <div class="online-badge" id="onlineCount">Sitede: 1 kişi</div>
+    </div>
+
+    <div class="auth-controls" id="authGuestBox">
+      <input id="regUsername" placeholder="Kullanıcı adı" style="width:130px;" />
+      <input id="email" type="email" placeholder="E-posta" style="width:165px;" />
+      <input id="password" type="password" placeholder="Şifre" style="width:130px;" />
+      <button onclick="registerUser()">Kayıt Ol</button>
+      <button onclick="loginUser()">Giriş Yap</button>
+    </div>
+
+    <div class="logged-user-box" id="authUserBox" style="display:none;">
+      <span id="loggedUserLabel"></span>
+      <button onclick="logoutUser()" style="padding:6px 10px;font-size:12px;">Çıkış Yap</button>
+    </div>
+  </div>
+
+  <div class="ticker-wrap" aria-label="Kayan Yazı">
+    <div class="ticker-track" id="kayanYaziMetni">
+      Canlı TV Makinesi yayında! Ulusal, Spor, Çocuk, EBA, Yabancı ve Dizi &amp; Film kanallarını seçebilir, favorilerinize ekleyebilir ve sohbete katılabilirsiniz.
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel">
+      <h3>Kanallar</h3>
+      <div class="cat-tabs" id="categoryTabs">
+        <button class="active-cat" onclick="selectCategory('Ulusal', this)">Ulusal</button>
+        <button onclick="selectCategory('Spor', this)">Spor</button>
+        <button onclick="selectCategory('Çocuk', this)">Çocuk</button>
+        <button onclick="selectCategory('EBA', this)">EBA</button>
+        <button onclick="selectCategory('Yabancı', this)">Yabancı</button>
+        <button onclick="selectCategory('Dizi & Film', this)">Dizi &amp; Film</button>
+        <button onclick="selectCategory('Favoriler', this)">Favoriler</button>
+      </div>
+      <div class="channel-list" id="channelList"></div>
+    </aside>
+
+    <main class="panel">
+      <h3>Yayın Oynatıcı</h3>
+      <div class="player-wrap">
+        <video id="videoPlayer" controls autoplay playsinline></video>
+        <iframe id="ytPlayer" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+      <div id="streamTitle">Kanal seçiliyor...</div>
+      <div id="streamInfo"></div>
+    </main>
+
+    <aside class="panel chat-panel">
+      <div class="chat-header">
+        <h3>Sohbet</h3>
+        <button id="clearChatBtn" class="clear-chat-btn" style="display:none;" onclick="clearAllMessages()">Sohbeti Temizle</button>
+      </div>
+      <div id="messages"></div>
+      <div class="chat-form">
+        <input id="chatInput" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button onclick="sendMessage()">Gönder</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const socket = io();
+    let token = localStorage.getItem('sb_token') ?? '';
+    let currentUser = JSON.parse(localStorage.getItem('sb_user') ?? 'null');
+    let favorites = JSON.parse(localStorage.getItem('tv_favorites') ?? '[]');
+    let hlsInstance = null;
+    let allChannels = [];
+    let activeCategory = 'Ulusal';
+    let selectedChannel = null;
+
+    function canDeleteMessage(m) {
+      if (!currentUser || !token || m.id === undefined || m.id === null) return false;
+      if (currentUser.isAdmin) return true;
+      return Boolean(m.user_id && currentUser.id === m.user_id);
+    }
+
+    function isFavorite(ch) {
+      return favorites.includes(ch.url);
+    }
+
+    function toggleFavorite(ch) {
+      if (!ch || !ch.url) return;
+      if (favorites.includes(ch.url)) {
+        favorites = favorites.filter((u) => u !== ch.url);
+      } else {
+        favorites.push(ch.url);
+      }
+      localStorage.setItem('tv_favorites', JSON.stringify(favorites));
+      renderChannels();
+    }
+
+    function extractYouTubeEmbedUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.replace('/', '').trim();
+          return id ? 'https://www.youtube.com/embed/' + id + '?autoplay=1' : null;
+        }
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.startsWith('/embed/')) {
+            return rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'autoplay=1';
+          }
+          const v = u.searchParams.get('v');
+          if (v) {
+            return 'https://www.youtube.com/embed/' + v + '?autoplay=1';
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function updateAuthUI() {
+      const guestBox = document.getElementById('authGuestBox');
+      const userBox = document.getElementById('authUserBox');
+      const userLabel = document.getElementById('loggedUserLabel');
+      const statusEl = document.getElementById('status');
+      const clearBtn = document.getElementById('clearChatBtn');
+
+      if (currentUser && token) {
+        guestBox.style.display = 'none';
+        userBox.style.display = 'flex';
+        userLabel.textContent = currentUser.username + (currentUser.isAdmin ? ' [Yönetici]' : '');
+        clearBtn.style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+        statusEl.textContent = currentUser.isAdmin
+          ? 'Yönetici oturumu açık: tüm sohbeti toplu silebilirsin.'
+          : 'Oturum açık: sohbete mesaj gönderebilirsin.';
+      } else {
+        guestBox.style.display = 'flex';
+        userBox.style.display = 'none';
+        userLabel.textContent = '';
+        clearBtn.style.display = 'none';
+        statusEl.textContent = 'Mesaj göndermek için giriş yapabilirsiniz.';
+      }
+    }
+
+    function logoutUser() {
+      token = '';
+      currentUser = null;
+      localStorage.removeItem('sb_token');
+      localStorage.removeItem('sb_user');
+      updateAuthUI();
+    }
+
+    async function registerUser() {
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const r = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+      const d = await r.json();
+      alert(d.error ?? d.message);
+    }
+
+    async function loginUser() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error ?? 'Giriş başarısız');
+      token = d.access_token;
+      currentUser = d.user;
+      localStorage.setItem('sb_token', token);
+      localStorage.setItem('sb_user', JSON.stringify(currentUser));
+      updateAuthUI();
+    }
+
+    function selectCategory(cat, btnEl) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryTabs button').forEach((b) => b.classList.remove('active-cat'));
+      if (btnEl) btnEl.classList.add('active-cat');
+      renderChannels();
+    }
+
+    function renderChannels() {
+      const listEl = document.getElementById('channelList');
+      const filtered =
+        activeCategory === 'Favoriler'
+          ? allChannels.filter((ch) => isFavorite(ch))
+          : allChannels.filter((ch) => ch.category === activeCategory);
+
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '13px';
+        empty.style.color = '#d8c2f2';
+        empty.textContent =
+          activeCategory === 'Favoriler'
+            ? 'Henüz favori kanal eklemedin. Kanal yanındaki ★ butonuna basarak ekleyebilirsin.'
+            : 'Bu kategoride kanal bulunamadı.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((ch) => {
+        const row = document.createElement('div');
+        row.className = 'channel-row';
+
+        const btn = document.createElement('button');
+        btn.className = 'channel-btn' + (selectedChannel && selectedChannel.url === ch.url ? ' selected' : '');
+        btn.textContent = ch.name;
+        btn.onclick = () => playChannel(ch, btn);
+
+        const favBtn = document.createElement('button');
+        const favActive = isFavorite(ch);
+        favBtn.className = 'fav-btn' + (favActive ? ' is-fav' : '');
+        favBtn.title = favActive ? 'Favorilerden çıkar' : 'Favorilere ekle';
+        favBtn.textContent = favActive ? '★' : '☆';
+        favBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(ch);
+        };
+
+        row.appendChild(btn);
+        row.appendChild(favBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadChannels() {
+      const r = await fetch('/api/channels');
+      allChannels = await r.json();
+      renderChannels();
+      const first = allChannels.find((c) => c.category === activeCategory) ?? allChannels[0];
+      if (first) {
+        playChannel(first);
+      }
+    }
+
+    function playChannel(ch, btnEl) {
+      if (!ch) return;
+      selectedChannel = ch;
+      document.querySelectorAll('.channel-btn').forEach((b) => b.classList.remove('selected'));
+      if (btnEl) btnEl.classList.add('selected');
+
+      const url = ch.url;
+      const video = document.getElementById('videoPlayer');
+      const yt = document.getElementById('ytPlayer');
+      document.getElementById('streamTitle').textContent = ch.name + ' — ' + ch.category;
+      document.getElementById('streamInfo').textContent = 'Bağlantı: ' + url;
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const embedUrl = extractYouTubeEmbedUrl(url);
+      if (embedUrl) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.style.display = 'none';
+        yt.style.display = 'block';
+        yt.src = embedUrl;
+        return;
+      }
+
+      yt.src = '';
+      yt.style.display = 'none';
+      video.style.display = 'block';
+
+      if (url.includes('.m3u8') && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+          video.play().catch(function () {});
+        });
+      } else {
+        video.src = url;
+        video.play().catch(function () {});
+      }
+    }
+
+    async function deleteMessage(id) {
+      if (!token || !id) return;
+      const r = await fetch('/api/messages/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        alert(d.error ?? 'Mesaj silinemedi.');
+      }
+    }
+
+    async function clearAllMessages() {
+      if (!token || !currentUser || !currentUser.isAdmin) return;
+      if (!confirm('Tüm sohbet mesajları kalıcı olarak silinsin mi?')) return;
+      const r = await fetch('/api/messages', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        alert(d.error ?? 'Sohbet temizlenemedi.');
+      }
+    }
+
+    function appendMessage(m) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      if (m.id !== undefined && m.id !== null) {
+        div.setAttribute('data-msg-id', String(m.id));
+      }
+
+      const textWrap = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = (m.username ?? 'Kullanıcı') + ': ';
+      textWrap.appendChild(strong);
+      textWrap.appendChild(document.createTextNode(m.text ?? ''));
+      div.appendChild(textWrap);
+
+      if (canDeleteMessage(m)) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-msg-btn';
+        delBtn.textContent = 'Sil';
+        delBtn.onclick = () => deleteMessage(m.id);
+        div.appendChild(delBtn);
+      }
+
+      document.getElementById('messages').appendChild(div);
+      document.getElementById('messages').scrollTop = 999999;
+    }
+
+    function sendMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      socket.emit('chat message', { text, token });
+      inp.value = '';
+    }
+
+    socket.on('online count', (count) => {
+      const badge = document.getElementById('onlineCount');
+      if (badge) {
+        badge.textContent = 'Sitede: ' + (Number(count) || 1) + ' kişi';
+      }
+    });
+
+    socket.on('chat history', (rows) => {
+      document.getElementById('messages').innerHTML = '';
+      (rows ?? []).forEach(appendMessage);
+    });
+    socket.on('chat message', appendMessage);
+    socket.on('message deleted', ({ id }) => {
+      const el = document.querySelector('[data-msg-id="' + id + '"]');
+      if (el) el.remove();
+    });
+    socket.on('chat cleared', () => {
+      document.getElementById('messages').innerHTML = '';
+    });
+    socket.on('chat error', (msg) => alert(msg));
+
+    updateAuthUI();
+    loadChannels();
+  </script>
+</body>
+</html>`);
+});
+
+function emitOnlineCount() {
+  io.emit('online count', io.engine.clientsCount || 0);
+}
+
+io.on('connection', async (socket) => {
+  emitOnlineCount();
+
+  socket.on('disconnect', () => {
+    emitOnlineCount();
+  });
+
+  try {
+    const historyRes = await supabaseRequest(
+      'GET',
+      '/rest/v1/messages?select=id,user_id,username,text,created_at&order=created_at.asc&limit=100'
+    );
+    if (Array.isArray(historyRes.data)) {
+      socket.emit('chat history', historyRes.data);
+    }
+  } catch (_) {}
+
+  socket.on('chat message', async (payload) => {
+    try {
+      const p = payload ? payload : {};
+      const text = typeof p.text === 'string' ? p.text.trim() : '';
+      const msgToken = typeof p.token === 'string' ? p.token.trim() : '';
+
+      if (!text) return;
+      if (!msgToken) {
+        socket.emit('chat error', 'Mesaj göndermek için giriş yapmalısınız.');
+        return;
+      }
+
+      const userRes = await supabaseRequest('GET', '/auth/v1/user', null, msgToken);
+      if (userRes.status >= 400 || !userRes.data || !userRes.data.id) {
+        socket.emit('chat error', 'Oturum geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.');
+        return;
+      }
+
+      const userId = userRes.data.id;
+      const profileRes = await supabaseRequest(
+        'GET',
+        `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=username`,
+        null,
+        msgToken
+      );
+
+      const username =
+        (Array.isArray(profileRes.data) && profileRes.data[0] && profileRes.data[0].username) ??
+        (userRes.data.user_metadata && userRes.data.user_metadata.username) ??
+        (userRes.data.email ? userRes.data.email.split('@')[0] : 'Kullanıcı');
+
+      const insertRes = await supabaseRequest(
+        'POST',
+        '/rest/v1/messages',
+        {
+          user_id: userId,
+          username,
+          text
+        },
+        msgToken
+      );
+
+      if (insertRes.status >= 400) {
+        socket.emit('chat error', 'Mesaj veritabanına kaydedilemedi.');
+        return;
+      }
+
+      const savedMessage =
+        Array.isArray(insertRes.data) && insertRes.data[0]
+          ? insertRes.data[0]
+          : { user_id: userId, username, text, created_at: new Date().toISOString() };
+
+      io.emit('chat message', savedMessage);
+    } catch (err) {
+      socket.emit('chat error', 'Mesaj gönderilirken hata oluştu.');
+    }
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Sunucu ${PORT} portunda çalışıyor.`);
+});
