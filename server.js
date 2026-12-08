@@ -86,7 +86,7 @@ const CHANNELS = [
   { name: "Yeşil Çam", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=GQ6t0cq2n2c" },
   { name: "Baht Oyunu", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=T29g4Xbi5P4" },
   { name: "Yeşil Deniz Canlı", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=DKbXb7x38_Y" },
-  { name: "Menejermi Ara", category: "Dizi & Film", url: "https://youtube.com/playlist?list=PLuIrovsvCCHW-RUJHqSS4mNXYGsgPra3C&si=lGw6G9KgG0q7XRGF" }
+  { name: "Menejermi Ara Canlı ", category: "Dizi & Film", url: "https://www.youtube.com/watch?v=qobrkh3fPlQ" }
 ];
 
 function supabaseRequest(method, path, body, bearerToken, customApiKey) {
